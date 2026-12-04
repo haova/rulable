@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { inherit, scale } from '../src/relationship';
 import { collect, resolve } from '../src/resolve';
 import type { Relationship } from '../src/types';
 
@@ -75,15 +76,6 @@ describe('collect tree', () => {
   });
 
   it('collects children of a relationship before the relationship itself', () => {
-    const inherit = (
-      target: string,
-      children: Record<string, unknown>,
-    ): Relationship => ({
-      args: [target],
-      resolve: (base: unknown) => base,
-      children,
-    });
-
     const tree = collect({
       light: {
         color: {
@@ -105,15 +97,6 @@ describe('collect tree', () => {
   });
 
   it('orders inherit target refs before children even when declared earlier', () => {
-    const inherit = (
-      target: string,
-      children: Record<string, unknown>,
-    ): Relationship => ({
-      args: [target],
-      resolve: (base: unknown) => base,
-      children,
-    });
-
     const tree = collect({
       dark: inherit('$light', {
         color: {
@@ -207,15 +190,6 @@ describe('resolve values', () => {
   });
 
   it('resolves relationship with children by deep-merging overrides', () => {
-    const inherit = (
-      target: string,
-      children: Record<string, unknown>,
-    ): Relationship => ({
-      args: [target],
-      resolve: (base: unknown) => base,
-      children,
-    });
-
     const output = resolve({
       dark: inherit('$light', {
         color: {
@@ -251,6 +225,34 @@ describe('resolve values', () => {
         spacing: {
           base: '0.25rem',
         },
+      },
+    });
+  });
+
+  it('resolves scale with numeric count and named steps', () => {
+    const output = resolve({
+      light: {
+        base: '0.25rem',
+        step: 0.25,
+        numeric: scale(10, 5, 3),
+        named: scale('$.base', '$.step', ['sm', 'md', 'lg']),
+        refSm: '$.named.sm',
+        refLg: '$.named.lg',
+      },
+    });
+
+    expect(output).toEqual({
+      light: {
+        base: '0.25rem',
+        step: 0.25,
+        numeric: [10, 15, 20],
+        named: {
+          sm: '0.25rem',
+          md: '0.5rem',
+          lg: '0.75rem',
+        },
+        refSm: '0.25rem',
+        refLg: '0.75rem',
       },
     });
   });

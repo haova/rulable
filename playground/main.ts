@@ -1,4 +1,5 @@
 import 'virtual:uno.css';
+import './style.css';
 
 const root = document.documentElement;
 const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');

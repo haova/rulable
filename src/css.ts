@@ -1,6 +1,6 @@
 import { isPlainObject } from './resolve';
 
-function flattenVars(
+export function flattenVars(
   source: Record<string, unknown>,
   prefix: string[] = [],
   out: Record<string, string> = {},

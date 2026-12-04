@@ -1,0 +1,16 @@
+body {
+  background-color: var(--color-surface);
+  color: var(--color-content);
+}
+
+@media (min-width: var(--breakpoint-mobile)) {
+}
+
+@media (min-width: var(--breakpoint-tablet)) {
+}
+
+@media (min-width: var(--breakpoint-desktop)) {
+}
+
+@media (min-width: var(--breakpoint-wide)) {
+}

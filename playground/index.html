@@ -13,135 +13,80 @@
     />
   </head>
   <body>
-    <header
-      class="border-b px-small tablet:px-medium py-small css-[display:flex] css-[align-items:center] css-[justify-content:space-between] css-[flex-wrap:wrap] css-[gap:calc(var(--spacing-base)*4)]"
-    >
-      <strong class="type-item font-heading">HaoVA Style</strong>
-      <nav
-        class="css-[display:flex] css-[align-items:center] css-[gap:calc(var(--spacing-base)*4)]"
-      >
-        <a href="https://github.com/haova/style" class="type-caption font-mono"
-          >GitHub</a
-        >
-        <button
-          id="toggle-scheme"
-          class="bg-primary text-surface px-small py-tiny type-caption font-mono"
-        >
-          Toggle scheme
-        </button>
-        <button
-          id="default-scheme"
-          class="bg-surface text-content border px-small py-tiny type-caption font-mono"
-        >
-          Default
-        </button>
+    <header>
+      <strong>HaoVA Style</strong>
+      <nav>
+        <a href="https://github.com/haova/style">GitHub</a>
+        <button id="toggle-scheme">Toggle scheme</button>
+        <button id="default-scheme">Default</button>
       </nav>
     </header>
 
     <main>
-      <div class="px-small tablet:px-medium my-huge">
-        <p class="type-caption font-mono text-primary mb-small">
-          A configurable styling framework
-        </p>
-        <h1 class="type-title desktop:type-display font-heading">
-          Anchor in. Relationships out.
-        </h1>
-        <p class="type-item mt-medium">
+      <div>
+        <p>A configurable styling framework</p>
+        <h1>Anchor in. Relationships out.</h1>
+        <p>
           Everything below is styled by this framework, from one handful of
           anchors.
         </p>
-        <nav class="mt-medium">
-          <a href="#color" class="text-primary pr-small">Color</a>
-          <a href="#type" class="text-primary pr-small">Typography</a>
-          <a href="#spacing" class="text-primary pr-small">Spacing</a>
-          <a href="#line" class="text-primary pr-small">Line</a>
-          <a href="#breakpoint" class="text-primary pr-small">Breakpoint</a>
-          <a href="#states" class="text-primary pr-small">States</a>
-          <a href="#prose" class="text-primary pr-small">Prose</a>
+        <nav>
+          <a href="#color">Color</a>
+          <a href="#type">Typography</a>
+          <a href="#spacing">Spacing</a>
+          <a href="#line">Line</a>
+          <a href="#breakpoint">Breakpoint</a>
+          <a href="#states">States</a>
+          <a href="#prose">Prose</a>
         </nav>
       </div>
 
-      <section id="color" class="my-huge">
-        <div class="pb-small">
+      <section id="color">
+        <div>
           <div>
-            <span
-              class="bg-primary text-surface px-small tablet:px-medium py-tiny type-caption font-mono"
-              >01 · Interpolation · Offset · Inheritance</span
-            >
+            <span>01 · Interpolation · Offset · Inheritance</span>
           </div>
-          <h2
-            class="type-section font-heading px-small tablet:px-medium mt-medium"
-          >
-            Color
-          </h2>
+          <h2>Color</h2>
         </div>
-        <div class="px-small tablet:px-medium pt-small">
-          <div
-            class="css-[display:grid] css-[gap:calc(var(--spacing-base)*4)] css-[grid-template-columns:repeat(1,1fr)] tablet:css-[grid-template-columns:repeat(3,1fr)]"
-          >
-            <div class="bg-primary text-surface p-medium">
-              <div class="type-item font-heading">primary</div>
-              <div class="type-caption font-mono">bg-primary</div>
+        <div>
+          <div>
+            <div>
+              <div>primary</div>
+              <div>bg-primary</div>
             </div>
-            <div
-              class="bg-surface text-content p-medium css-[box-shadow:inset_0_0_0_1px_var(--color-primary)]"
-            >
-              <div class="type-item font-heading">surface</div>
-              <div class="type-caption font-mono">bg-surface</div>
+            <div>
+              <div>surface</div>
+              <div>bg-surface</div>
             </div>
-            <div class="bg-content text-surface p-medium">
-              <div class="type-item font-heading">content</div>
-              <div class="type-caption font-mono">bg-content</div>
+            <div>
+              <div>content</div>
+              <div>bg-content</div>
             </div>
           </div>
-          <div
-            class="mt-medium css-[display:grid] css-[gap:calc(var(--spacing-base)*4)] css-[grid-template-columns:repeat(1,1fr)] tablet:css-[grid-template-columns:repeat(3,1fr)]"
-          >
-            <div class="bg-surface p-medium">
-              <div class="text-primary type-caption font-mono">
-                text-primary
-              </div>
+          <div>
+            <div>
+              <div>text-primary</div>
             </div>
-            <div class="bg-content p-medium">
-              <div class="text-surface type-caption font-mono">
-                text-surface
-              </div>
+            <div>
+              <div>text-surface</div>
             </div>
-            <div class="bg-surface p-medium">
-              <div class="text-content type-caption font-mono">
-                text-content
-              </div>
+            <div>
+              <div>text-content</div>
             </div>
           </div>
-          <div
-            class="mt-medium css-[display:grid] css-[gap:calc(var(--spacing-base)*4)] css-[grid-template-columns:repeat(1,1fr)] tablet:css-[grid-template-columns:repeat(3,1fr)]"
-          >
-            <div class="bg-surface text-content p-small">
-              <div
-                class="border-t-medium border-primary pt-small type-caption font-mono"
-              >
-                border-t-medium border-primary
-              </div>
+          <div>
+            <div>
+              <div>border-t-medium border-primary</div>
             </div>
-            <div class="bg-content text-surface p-small">
-              <div
-                class="border-t-medium border-surface pt-small type-caption font-mono"
-              >
-                border-t-medium border-surface
-              </div>
+            <div>
+              <div>border-t-medium border-surface</div>
             </div>
-            <div class="bg-surface text-content p-small">
-              <div
-                class="border-t-medium border-content pt-small type-caption font-mono"
-              >
-                border-t-medium border-content
-              </div>
+            <div>
+              <div>border-t-medium border-content</div>
             </div>
           </div>
-          <h3 class="type-item font-heading mt-medium">Customize</h3>
-          <pre
-            class="border p-small font-mono type-caption mt-small"
-          ><code>presetHaoVA({
+          <h3>Customize</h3>
+          <pre><code>presetHaoVA({
   color: {
     primary: '#4ab9b2',
     surface: '#fff',   // anchor
@@ -151,90 +96,66 @@
     },
   },
 })</code></pre>
-          <p class="type-caption mt-small">
-            <code class="font-mono">surface</code> and
-            <code class="font-mono">content</code> are anchors; light and dark
-            follow from them (flip the scheme from the top bar). Anything you
-            leave out is inherited, per
-            <code class="font-mono">color.fallback</code>
-            (<code class="font-mono">'interpolate'</code> or
-            <code class="font-mono">'default'</code>). Changing
-            <code class="font-mono">surface</code> also moves
-            <code class="font-mono">primary</code>; set it inside a palette to
-            pin it.
+          <p>
+            <code>surface</code> and <code>content</code> are anchors; light and
+            dark follow from them (flip the scheme from the top bar). Anything
+            you leave out is inherited, per
+            <code>color.fallback</code>
+            (<code>'interpolate'</code> or <code>'default'</code>). Changing
+            <code>surface</code> also moves <code>primary</code>; set it inside
+            a palette to pin it.
           </p>
         </div>
       </section>
 
-      <section id="type" class="my-huge">
-        <div class="pb-small">
+      <section id="type">
+        <div>
           <div>
-            <span
-              class="bg-primary text-surface px-small tablet:px-medium py-tiny type-caption font-mono"
-              >02 · Multiple · Inheritance</span
-            >
+            <span>02 · Multiple · Inheritance</span>
           </div>
-          <h2
-            class="type-section font-heading px-small tablet:px-medium mt-medium"
-          >
-            Typography
-          </h2>
+          <h2>Typography</h2>
         </div>
-        <div class="px-small tablet:px-medium pt-small">
-          <div class="py-tiny">
-            <code class="font-mono type-caption text-primary"
-              >type-display</code
-            >
-            <div class="type-display">The quick brown fox</div>
+        <div>
+          <div>
+            <code>type-display</code>
+            <div>The quick brown fox</div>
           </div>
-          <div class="py-tiny">
-            <code class="font-mono type-caption text-primary">type-title</code>
-            <div class="type-title">The quick brown fox</div>
+          <div>
+            <code>type-title</code>
+            <div>The quick brown fox</div>
           </div>
-          <div class="py-tiny">
-            <code class="font-mono type-caption text-primary"
-              >type-section</code
-            >
-            <div class="type-section">The quick brown fox</div>
+          <div>
+            <code>type-section</code>
+            <div>The quick brown fox</div>
           </div>
-          <div class="py-tiny">
-            <code class="font-mono type-caption text-primary">type-item</code>
-            <div class="type-item">The quick brown fox</div>
+          <div>
+            <code>type-item</code>
+            <div>The quick brown fox</div>
           </div>
-          <div class="py-tiny">
-            <code class="font-mono type-caption text-primary">type-body</code>
-            <div class="type-body">The quick brown fox</div>
+          <div>
+            <code>type-body</code>
+            <div>The quick brown fox</div>
           </div>
-          <div class="py-tiny">
-            <code class="font-mono type-caption text-primary"
-              >type-caption</code
-            >
-            <div class="type-caption">The quick brown fox</div>
+          <div>
+            <code>type-caption</code>
+            <div>The quick brown fox</div>
           </div>
-          <div class="py-small">
-            <div class="py-tiny">
-              <code class="font-mono type-caption text-primary">font-body</code>
-              <p class="type-item font-body">Inter — the default family</p>
+          <div>
+            <div>
+              <code>font-body</code>
+              <p>Inter — the default family</p>
             </div>
-            <div class="py-tiny">
-              <code class="font-mono type-caption text-primary"
-                >font-heading</code
-              >
-              <p class="type-item font-heading">
-                Fraunces — the heading family
-              </p>
+            <div>
+              <code>font-heading</code>
+              <p>Fraunces — the heading family</p>
             </div>
-            <div class="py-tiny">
-              <code class="font-mono type-caption text-primary">font-mono</code>
-              <p class="type-item font-mono">
-                JetBrains Mono — the mono family
-              </p>
+            <div>
+              <code>font-mono</code>
+              <p>JetBrains Mono — the mono family</p>
             </div>
           </div>
-          <h3 class="type-item font-heading mt-medium">Customize</h3>
-          <pre
-            class="border p-small font-mono type-caption mt-small"
-          ><code>typography: {
+          <h3>Customize</h3>
+          <pre><code>typography: {
   size: '1rem',                      // anchor
   family: ['Inter', 'sans-serif'],
   families: {
@@ -242,351 +163,196 @@
     mono: ['JetBrains Mono', 'monospace'],
   },
 }</code></pre>
-          <p class="type-caption mt-small">
-            <code class="font-mono">size</code> is the anchor; every
-            <code class="font-mono">type-*</code> is a fixed factor of it. Each
-            name in <code class="font-mono">families</code> becomes a
-            <code class="font-mono">font-*</code> class, and
-            <code class="font-mono">heading</code> falls back to
-            <code class="font-mono">family</code>.
+          <p>
+            <code>size</code> is the anchor; every <code>type-*</code> is a
+            fixed factor of it. Each name in <code>families</code> becomes a
+            <code>font-*</code> class, and <code>heading</code> falls back to
+            <code>family</code>.
           </p>
         </div>
       </section>
 
-      <section id="spacing" class="my-huge">
-        <div class="pb-small">
+      <section id="spacing">
+        <div>
           <div>
-            <span
-              class="bg-primary text-surface px-small tablet:px-medium py-tiny type-caption font-mono"
-              >03 · Multiple</span
-            >
+            <span>03 · Multiple</span>
           </div>
-          <h2
-            class="type-section font-heading px-small tablet:px-medium mt-medium"
-          >
-            Spacing
-          </h2>
+          <h2>Spacing</h2>
         </div>
-        <div class="px-small tablet:px-medium pt-small">
-          <div class="py-tiny">
-            <code class="font-mono type-caption">w-tiny · 1× base</code>
-            <div class="bg-primary h-medium w-tiny"></div>
+        <div>
+          <div>
+            <code>w-tiny · 1× base</code>
+            <div></div>
           </div>
-          <div class="py-tiny">
-            <code class="font-mono type-caption">w-small · 2× base</code>
-            <div class="bg-primary h-medium w-small"></div>
+          <div>
+            <code>w-small · 2× base</code>
+            <div></div>
           </div>
-          <div class="py-tiny">
-            <code class="font-mono type-caption">w-medium · 4× base</code>
-            <div class="bg-primary h-medium w-medium"></div>
+          <div>
+            <code>w-medium · 4× base</code>
+            <div></div>
           </div>
-          <div class="py-tiny">
-            <code class="font-mono type-caption">w-large · 8× base</code>
-            <div class="bg-primary h-medium w-large"></div>
+          <div>
+            <code>w-large · 8× base</code>
+            <div></div>
           </div>
-          <div class="py-tiny">
-            <code class="font-mono type-caption">w-huge · 16× base</code>
-            <div class="bg-primary h-medium w-huge"></div>
+          <div>
+            <code>w-huge · 16× base</code>
+            <div></div>
           </div>
-          <div class="py-tiny">
-            <code class="font-mono type-caption">w-giant · 32× base</code>
-            <div class="bg-primary h-medium w-giant"></div>
+          <div>
+            <code>w-giant · 32× base</code>
+            <div></div>
           </div>
-          <div
-            class="css-[display:grid] css-[gap:calc(var(--spacing-base)*4)] css-[grid-template-columns:repeat(1,1fr)] tablet:css-[grid-template-columns:repeat(3,1fr)] py-small"
-          >
-            <div
-              class="border-l-medium border-primary pl-tiny py-tiny font-mono type-caption"
-            >
-              pl-tiny
-            </div>
-            <div
-              class="border-l-medium border-primary pl-small py-tiny font-mono type-caption"
-            >
-              pl-small
-            </div>
-            <div
-              class="border-l-medium border-primary pl-medium py-tiny font-mono type-caption"
-            >
-              pl-medium
-            </div>
-            <div
-              class="border-l-medium border-primary pl-large py-tiny font-mono type-caption"
-            >
-              pl-large
-            </div>
-            <div
-              class="border-l-medium border-primary pl-huge py-tiny font-mono type-caption"
-            >
-              pl-huge
-            </div>
-            <div
-              class="border-l-medium border-primary pl-giant py-tiny font-mono type-caption"
-            >
-              pl-giant
-            </div>
+          <div>
+            <div>pl-tiny</div>
+            <div>pl-small</div>
+            <div>pl-medium</div>
+            <div>pl-large</div>
+            <div>pl-huge</div>
+            <div>pl-giant</div>
           </div>
-          <h3 class="type-item font-heading mt-medium">Customize</h3>
-          <pre
-            class="border p-small font-mono type-caption mt-small"
-          ><code>spacing: {
+          <h3>Customize</h3>
+          <pre><code>spacing: {
   base: '0.25rem',          // anchor
   gaps: {
     medium: { x: 6, y: 4 }, // change a step
     card: 12,               // adds p-card, m-card, w-card, radius-card
   },
 }</code></pre>
-          <p class="type-caption mt-small">
-            Every size is a multiple of <code class="font-mono">base</code>. The
-            six names double at each step:
-            <code class="font-mono">tiny</code> 1×,
-            <code class="font-mono">small</code> 2×,
-            <code class="font-mono">medium</code> 4×,
-            <code class="font-mono">large</code> 8×,
-            <code class="font-mono">huge</code> 16×,
-            <code class="font-mono">giant</code> 32×. A gap takes a number,
-            <code class="font-mono">{ x, y }</code> or
-            <code class="font-mono">{ t, r, b, l }</code>.
+          <p>
+            Every size is a multiple of <code>base</code>. The six names double
+            at each step: <code>tiny</code> 1×, <code>small</code> 2×,
+            <code>medium</code> 4×, <code>large</code> 8×,
+            <code>huge</code> 16×, <code>giant</code> 32×. A gap takes a number,
+            <code>{ x, y }</code> or <code>{ t, r, b, l }</code>.
           </p>
         </div>
       </section>
 
-      <section id="line" class="my-huge">
-        <div class="pb-small">
+      <section id="line">
+        <div>
           <div>
-            <span
-              class="bg-primary text-surface px-small tablet:px-medium py-tiny type-caption font-mono"
-              >04 · Multiple</span
-            >
+            <span>04 · Multiple</span>
           </div>
-          <h2
-            class="type-section font-heading px-small tablet:px-medium mt-medium"
-          >
-            Line and radius
-          </h2>
+          <h2>Line and radius</h2>
         </div>
-        <div class="px-small tablet:px-medium pt-small">
-          <div
-            class="mb-medium css-[display:grid] css-[gap:calc(var(--spacing-base)*4)] css-[grid-template-columns:repeat(2,1fr)] tablet:css-[grid-template-columns:repeat(3,1fr)]"
-          >
-            <div class="border-t-tiny pt-small font-mono type-caption">
-              border-t-tiny
-            </div>
-            <div class="border-t-small pt-small font-mono type-caption">
-              border-t-small
-            </div>
-            <div class="border-t-medium pt-small font-mono type-caption">
-              border-t-medium
-            </div>
-            <div class="border-t-large pt-small font-mono type-caption">
-              border-t-large
-            </div>
-            <div class="border-t-huge pt-small font-mono type-caption">
-              border-t-huge
-            </div>
-            <div class="border-t-giant pt-small font-mono type-caption">
-              border-t-giant
-            </div>
+        <div>
+          <div>
+            <div>border-t-tiny</div>
+            <div>border-t-small</div>
+            <div>border-t-medium</div>
+            <div>border-t-large</div>
+            <div>border-t-huge</div>
+            <div>border-t-giant</div>
           </div>
-          <div
-            class="css-[display:grid] css-[gap:calc(var(--spacing-base)*4)] css-[grid-template-columns:repeat(2,1fr)] desktop:css-[grid-template-columns:repeat(3,1fr)]"
-          >
-            <div class="border radius-tiny p-small font-mono type-caption">
-              border radius-tiny
-            </div>
-            <div
-              class="border-small radius-small p-small font-mono type-caption"
-            >
-              border-small radius-small
-            </div>
-            <div
-              class="border-medium radius-medium p-small font-mono type-caption"
-            >
-              border-medium radius-medium
-            </div>
-            <div
-              class="border border-primary radius-large p-small font-mono type-caption"
-            >
-              border border-primary radius-large
-            </div>
-            <div class="border-b p-small font-mono type-caption">border-b</div>
-            <div class="border radius-t-medium p-small font-mono type-caption">
-              border radius-t-medium
-            </div>
+          <div>
+            <div>border radius-tiny</div>
+            <div>border-small radius-small</div>
+            <div>border-medium radius-medium</div>
+            <div>border border-primary radius-large</div>
+            <div>border-b</div>
+            <div>border radius-t-medium</div>
           </div>
-          <h3 class="type-item font-heading mt-medium">Customize</h3>
-          <pre
-            class="border p-small font-mono type-caption mt-small"
-          ><code>line: {
+          <h3>Customize</h3>
+          <pre><code>line: {
   width: '1px',             // anchor
   style: 'solid',           // 'dashed' | 'dotted'
   color: 'primary',         // a color name; defaults to content
   widths: { thick: 6 },     // adds border-thick, border-t-thick, ...
 }</code></pre>
-          <p class="type-caption mt-small">
-            <code class="font-mono">border</code> is one
-            <code class="font-mono">width</code>. The six names double at each
-            step: <code class="font-mono">tiny</code> 1×,
-            <code class="font-mono">small</code> 2×,
-            <code class="font-mono">medium</code> 4×,
-            <code class="font-mono">large</code> 8×,
-            <code class="font-mono">huge</code> 16×,
-            <code class="font-mono">giant</code> 32×. The color is a name, so
-            the line follows the palette in light and dark.
+          <p>
+            <code>border</code> is one <code>width</code>. The six names double
+            at each step: <code>tiny</code> 1×, <code>small</code> 2×,
+            <code>medium</code> 4×, <code>large</code> 8×,
+            <code>huge</code> 16×, <code>giant</code> 32×. The color is a name,
+            so the line follows the palette in light and dark.
           </p>
         </div>
       </section>
 
-      <section id="breakpoint" class="my-huge">
-        <div class="pb-small">
+      <section id="breakpoint">
+        <div>
           <div>
-            <span
-              class="bg-primary text-surface px-small tablet:px-medium py-tiny type-caption font-mono"
-              >05 · Multiple</span
-            >
+            <span>05 · Multiple</span>
           </div>
-          <h2
-            class="type-section font-heading px-small tablet:px-medium mt-medium"
-          >
-            Breakpoint
-          </h2>
+          <h2>Breakpoint</h2>
         </div>
-        <div class="px-small tablet:px-medium pt-small">
-          <div
-            class="border p-tiny tablet:p-small desktop:p-medium wide:p-huge"
-          >
-            <div class="bg-primary text-surface p-small">
-              Padding steps up at every breakpoint.
-            </div>
+        <div>
+          <div>
+            <div>Padding steps up at every breakpoint.</div>
           </div>
-          <div
-            class="css-[display:grid] css-[gap:calc(var(--spacing-base)*4)] css-[grid-template-columns:repeat(1,1fr)] tablet:css-[grid-template-columns:repeat(2,1fr)] desktop:css-[grid-template-columns:repeat(3,1fr)] wide:css-[grid-template-columns:repeat(4,1fr)] py-small"
-          >
-            <div class="border p-small">1 column</div>
-            <div class="border p-small">tablet: 2</div>
-            <div class="border p-small">desktop: 3</div>
-            <div class="border p-small">wide: 4</div>
+          <div>
+            <div>1 column</div>
+            <div>tablet: 2</div>
+            <div>desktop: 3</div>
+            <div>wide: 4</div>
           </div>
-          <h3 class="type-item font-heading mt-medium">Customize</h3>
-          <pre
-            class="border p-small font-mono type-caption mt-small"
-          ><code>breakpoint: {
+          <h3>Customize</h3>
+          <pre><code>breakpoint: {
   base: '40rem',               // anchor
   steps: { desktop: '70rem' }, // override a step or add one
 }</code></pre>
-          <p class="type-caption mt-small">
-            Steps default to <code class="font-mono">base</code> × 1.25 per
-            index: <code class="font-mono">mobile</code>,
-            <code class="font-mono">tablet</code>,
-            <code class="font-mono">desktop</code>,
-            <code class="font-mono">wide</code>. Prefix any class with the step
-            name, e.g. <code class="font-mono">tablet:p-medium</code>.
+          <p>
+            Steps default to <code>base</code> × 1.25 per index:
+            <code>mobile</code>, <code>tablet</code>, <code>desktop</code>,
+            <code>wide</code>. Prefix any class with the step name, e.g.
+            <code>tablet:p-medium</code>.
           </p>
         </div>
       </section>
 
-      <section id="states" class="my-huge">
-        <div class="pb-small">
+      <section id="states">
+        <div>
           <div>
-            <span
-              class="bg-primary text-surface px-small tablet:px-medium py-tiny type-caption font-mono"
-              >06 · Variants</span
-            >
+            <span>06 · Variants</span>
           </div>
-          <h2
-            class="type-section font-heading px-small tablet:px-medium mt-medium"
-          >
-            States
-          </h2>
+          <h2>States</h2>
         </div>
-        <div class="px-small tablet:px-medium pt-small">
-          <div
-            class="css-[display:grid] css-[gap:calc(var(--spacing-base)*4)] css-[grid-template-columns:repeat(1,1fr)] tablet:css-[grid-template-columns:repeat(2,1fr)] desktop:css-[grid-template-columns:repeat(3,1fr)]"
-          >
+        <div>
+          <div>
             <div>
-              <button
-                class="bg-surface text-content border px-small py-tiny type-caption font-mono hover:bg-primary hover:text-surface"
-              >
-                Hover me
-              </button>
-              <div class="type-caption font-mono mt-small">
-                hover:bg-primary hover:text-surface
-              </div>
+              <button>Hover me</button>
+              <div>hover:bg-primary hover:text-surface</div>
             </div>
             <div>
-              <button
-                class="bg-surface text-content border px-small py-tiny type-caption font-mono focus-visible:bg-primary focus-visible:text-surface"
-              >
-                Tab to me
-              </button>
-              <div class="type-caption font-mono mt-small">
-                focus-visible:bg-primary focus-visible:text-surface
-              </div>
+              <button>Tab to me</button>
+              <div>focus-visible:bg-primary focus-visible:text-surface</div>
             </div>
             <div>
-              <button
-                class="bg-surface text-content border px-small py-tiny type-caption font-mono active:bg-content active:text-surface"
-              >
-                Press me
-              </button>
-              <div class="type-caption font-mono mt-small">
-                active:bg-content active:text-surface
-              </div>
+              <button>Press me</button>
+              <div>active:bg-content active:text-surface</div>
             </div>
             <div>
-              <button
-                class="bg-surface text-content border px-small py-tiny type-caption font-mono disabled:text-primary"
-                disabled
-              >
-                Disabled
-              </button>
-              <div class="type-caption font-mono mt-small">
-                disabled:text-primary
-              </div>
+              <button disabled>Disabled</button>
+              <div>disabled:text-primary</div>
             </div>
             <div>
-              <button
-                class="bg-surface text-content border px-small py-tiny type-caption font-mono tablet:hover:bg-primary tablet:hover:text-surface"
-              >
-                Hover on tablet and up
-              </button>
-              <div class="type-caption font-mono mt-small">
-                tablet:hover:bg-primary tablet:hover:text-surface
-              </div>
+              <button>Hover on tablet and up</button>
+              <div>tablet:hover:bg-primary tablet:hover:text-surface</div>
             </div>
           </div>
-          <p class="type-caption mt-medium">
+          <p>
             Prefix any class with
-            <code class="font-mono">hover:</code>,
-            <code class="font-mono">focus:</code>,
-            <code class="font-mono">focus-visible:</code>,
-            <code class="font-mono">active:</code> or
-            <code class="font-mono">disabled:</code>. They chain with a
-            breakpoint in either order, and
-            <code class="font-mono">hover:</code> applies only where the device
-            can hover. Every focusable element already gets a ring from
-            <code class="font-mono">color.primary</code>, so press Tab to see
-            it.
+            <code>hover:</code>, <code>focus:</code>,
+            <code>focus-visible:</code>, <code>active:</code> or
+            <code>disabled:</code>. They chain with a breakpoint in either
+            order, and <code>hover:</code> applies only where the device can
+            hover. Every focusable element already gets a ring from
+            <code>color.primary</code>, so press Tab to see it.
           </p>
         </div>
       </section>
 
-      <section id="prose" class="my-huge">
-        <div class="pb-small">
+      <section id="prose">
+        <div>
           <div>
-            <span
-              class="bg-primary text-surface px-small tablet:px-medium py-tiny type-caption font-mono"
-              >07 · Multiple</span
-            >
+            <span>07 · Multiple</span>
           </div>
-          <h2
-            class="type-section font-heading px-small tablet:px-medium mt-medium"
-          >
-            Prose
-          </h2>
+          <h2>Prose</h2>
         </div>
-        <div class="px-small tablet:px-medium pt-small">
-          <article class="prose">
+        <div>
+          <article>
             <h1>Heading one</h1>
             <p>
               A paragraph with a <a href="#prose">link</a>, some
@@ -630,47 +396,34 @@
               </tbody>
             </table>
           </article>
-          <p class="type-caption mt-medium">
-            <code class="font-mono">prose</code> styles the tags inside it. It
-            has no option of its own: it follows
-            <code class="font-mono">spacing.gaps</code>,
-            <code class="font-mono">line.widths</code> and
-            <code class="font-mono">typography</code>, and a utility on a tag
-            inside overrides it.
+          <p>
+            <code>prose</code> styles the tags inside it. It has no option of
+            its own: it follows <code>spacing.gaps</code>,
+            <code>line.widths</code> and <code>typography</code>, and a utility
+            on a tag inside overrides it.
           </p>
         </div>
       </section>
 
-      <section id="escape" class="my-huge">
-        <div class="pb-small">
+      <section id="escape">
+        <div>
           <div>
-            <span
-              class="bg-primary text-surface px-small tablet:px-medium py-tiny type-caption font-mono"
-              >08 · No relationship</span
-            >
+            <span>08 · No relationship</span>
           </div>
-          <h2
-            class="type-section font-heading px-small tablet:px-medium mt-medium"
-          >
-            Escape hatch
-          </h2>
+          <h2>Escape hatch</h2>
         </div>
-        <div class="px-small tablet:px-medium pt-small">
-          <p class="mb-small">
+        <div>
+          <p>
             No relationship, no framework rule. Write the declaration yourself:
           </p>
-          <code class="font-mono">css-[attribute:value]</code>
+          <code>css-[attribute:value]</code>
         </div>
       </section>
     </main>
 
-    <footer
-      class="border-t px-small tablet:px-medium py-small css-[display:flex] css-[align-items:center] css-[justify-content:space-between] css-[flex-wrap:wrap] css-[gap:calc(var(--spacing-base)*4)]"
-    >
-      <small class="type-caption font-mono">HaoVA Style</small>
-      <a href="https://github.com/haova/style" class="type-caption font-mono"
-        >GitHub</a
-      >
+    <footer>
+      <small>HaoVA Style</small>
+      <a href="https://github.com/haova/style">GitHub</a>
     </footer>
 
     <script type="module" src="./main.ts"></script>

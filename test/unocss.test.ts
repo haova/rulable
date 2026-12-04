@@ -1,3 +1,4 @@
+import MagicString from 'magic-string';
 import { createGenerator } from 'unocss';
 import { describe, expect, it } from 'vitest';
 import { presetHaoVA, resetCSS } from '../src/index';
@@ -50,5 +51,48 @@ describe('presetHaoVA', () => {
         },
       }),
     ).toThrow('Missing reference "light.color.missing"');
+  });
+
+  it('replaces var(--...) inside @media preludes while keeping body vars intact', async () => {
+    const uno = await createGenerator({
+      presets: [
+        presetHaoVA({
+          light: {
+            breakpoint: {
+              mobile: '40rem',
+            },
+            spacing: {
+              medium: '1rem',
+            },
+          },
+        }),
+      ],
+    });
+
+    const transformer = uno.config.transformers?.find(
+      (item) => item.name === 'haova-style-media-var',
+    );
+    expect(transformer).toBeDefined();
+    expect(transformer?.idFilter?.('src/app.css')).toBe(true);
+    expect(transformer?.idFilter?.('src/app.ts')).toBe(false);
+
+    const input = [
+      '@media (min-width: var(--breakpoint-mobile)) {',
+      '  .card { padding: var(--spacing-medium); }',
+      '}',
+    ].join('\n');
+
+    expect(transformer?.codeFilter?.(input, 'src/app.css')).toBe(true);
+
+    const code = new MagicString(input);
+    await transformer?.transform(code, 'src/app.css', {} as never);
+
+    expect(code.toString()).toBe(
+      [
+        '@media (min-width: 40rem) {',
+        '  .card { padding: var(--spacing-medium); }',
+        '}',
+      ].join('\n'),
+    );
   });
 });

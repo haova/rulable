@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0
+
+- New theme-first config architecture.
+- Added relationships: `direct`, `ref`, `inherit`, `scale`.
+
 ## 1.0.2
 
 - Spacing gaps are renamed: `tight`, `normal`, `loose` become `tiny`, `small`, `medium`, `large`, `huge`, `giant` (ratio 2 by index: 1×, 2×, 4×, 8×, 16×, 32× of `spacing.base`).

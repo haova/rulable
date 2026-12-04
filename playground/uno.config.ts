@@ -1,22 +1,22 @@
 import { defineConfig } from 'unocss';
-import { presetHaoVA } from '../src/index';
+import { inherit, presetHaoVA, scale } from '../src/index';
 
 export default defineConfig({
   presets: [
     presetHaoVA({
-      color: {
-        primary: '#4ab9b2',
-      },
-      line: {
-        color: 'primary',
-      },
-      typography: {
-        family: ['Inter', 'sans-serif'],
-        families: {
-          heading: ['Fraunces', 'serif'],
-          mono: ['JetBrains Mono', 'monospace'],
+      light: {
+        color: {
+          surface: '#ffffff',
+          content: '#222222',
         },
+        breakpoint: scale('40rem', 40, ['mobile', 'tablet', 'desktop', 'wide']),
       },
+      dark: inherit('$light', {
+        color: {
+          surface: '#111111',
+          content: '#eeeeee',
+        },
+      }),
     }),
   ],
 });
