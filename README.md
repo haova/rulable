@@ -56,5 +56,6 @@ An anchor can also reference another value dynamically using `$`:
 | `direct`     | `direct(value)`             | Uses a literal value directly without transformation.                  |
 | `ref`        | `ref(target)`               | Resolves to the value of another `$` reference target.                 |
 | `inherit`    | `inherit(target, children)` | Inherits a base object and deep-merges child overrides.                |
-| `scale`      | `scale(anchor, step, steps)`| Generates a linear scale array (count) or object (named step keys).    |
+| `scale`      | `scale(anchor, step, steps)`  | Generates a linear scale array (count) or object (named step keys).       |
+| `ratio`      | `ratio(anchor, factor, steps)`| Generates a geometric scale array (count) or object (named step keys).    |
 

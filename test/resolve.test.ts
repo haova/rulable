@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inherit, scale } from '../src/relationship';
+import { inherit, ratio, scale } from '../src/relationship';
 import { collect, resolve } from '../src/resolve';
 import type { Relationship } from '../src/types';
 
@@ -253,6 +253,34 @@ describe('resolve values', () => {
         },
         refSm: '0.25rem',
         refLg: '0.75rem',
+      },
+    });
+  });
+
+  it('resolves ratio with numeric count and named steps', () => {
+    const output = resolve({
+      light: {
+        base: '0.25rem',
+        factor: 2,
+        numeric: ratio(1, 2, 4),
+        named: ratio('$.base', '$.factor', ['tiny', 'small', 'medium']),
+        refSmall: '$.named.small',
+        refMedium: '$.named.medium',
+      },
+    });
+
+    expect(output).toEqual({
+      light: {
+        base: '0.25rem',
+        factor: 2,
+        numeric: [1, 2, 4, 8],
+        named: {
+          tiny: '0.25rem',
+          small: '0.5rem',
+          medium: '1rem',
+        },
+        refSmall: '0.5rem',
+        refMedium: '1rem',
       },
     });
   });

@@ -3,7 +3,7 @@
 ## 2.0.0
 
 - New theme-first config architecture.
-- Added relationships: `direct`, `ref`, `inherit`, `scale`.
+- Added relationships: `direct`, `ref`, `inherit`, `scale`, `ratio`.
 
 ## 1.0.2
 
