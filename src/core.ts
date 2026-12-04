@@ -37,6 +37,7 @@ import { parseColor, formatColor } from './color';
 import { parseUnit, formatUnit } from './unit';
 import { parseFont, formatFont } from './font';
 
+/** @deprecated */
 function pickMultiple(...values: (number | undefined)[]): number {
   const found = values.find(
     (value) =>
@@ -46,6 +47,7 @@ function pickMultiple(...values: (number | undefined)[]): number {
   return found ?? 1;
 }
 
+/** @deprecated */
 function resolveGap(
   gap: SpacingGap | undefined,
   fallback: number,
@@ -61,6 +63,7 @@ function resolveGap(
   };
 }
 
+/** @deprecated */
 function getValue(source: unknown, path: string[]): unknown {
   return path.reduce(
     (node, key) => (node as Record<string, unknown> | undefined)?.[key],
@@ -68,6 +71,7 @@ function getValue(source: unknown, path: string[]): unknown {
   );
 }
 
+/** @deprecated */
 function extractReferences<T>(
   input: T,
   references: [string[], string][],
@@ -89,6 +93,7 @@ function extractReferences<T>(
   return output as T;
 }
 
+/** @deprecated */
 export function createStyle(options: StyleOptions = {}): ResolvedOptions {
   const references: [string[], string][] = [];
   const input = extractReferences(options, references);

@@ -1,0 +1,79 @@
+import { isPlainObject } from './resolve';
+
+function flattenVars(
+  source: Record<string, unknown>,
+  prefix: string[] = [],
+  out: Record<string, string> = {},
+): Record<string, string> {
+  for (const [key, value] of Object.entries(source)) {
+    const next = [...prefix, key];
+
+    if (isPlainObject(value)) {
+      flattenVars(value, next, out);
+    } else if (value !== undefined && value !== null) {
+      out[`--${next.join('-')}`] = Array.isArray(value)
+        ? value.join(', ')
+        : String(value);
+    }
+  }
+
+  return out;
+}
+
+function formatVars(vars: Record<string, string>, indent = '  '): string {
+  return Object.entries(vars)
+    .map(([name, value]) => `${indent}${name}: ${value};`)
+    .join('\n');
+}
+
+export function resetCSS(): string {
+  return [
+    '*, *::before, *::after {\n  box-sizing: border-box;\n}',
+    'html {\n  -webkit-text-size-adjust: none;\n  text-size-adjust: none;\n}',
+    'h1, h2, h3, h4, h5, h6, p, blockquote, figure, pre, dl, dd, ul, ol, hr {\n  margin: 0;\n}',
+    'body {\n  margin: 0;\n  line-height: 1.5;\n  -webkit-font-smoothing: antialiased;\n}',
+    'img, picture, video, canvas, svg {\n  display: block;\n  max-width: 100%;\n}',
+    'button, input, select, textarea, optgroup {\n  font: inherit;\n  color: inherit;\n}',
+    'button, input, select, textarea {\n  border-width: 0;\n  padding: 0;\n}',
+    'hr {\n  height: 0;\n  border-width: 0;\n}',
+    'p, h1, h2, h3, h4, h5, h6 {\n  overflow-wrap: break-word;\n}',
+    'h1, h2, h3, h4, h5, h6 {\n  text-wrap: balance;\n}',
+    'p {\n  text-wrap: pretty;\n}',
+    'a {\n  color: inherit;\n  text-decoration: none;\n}',
+  ].join('\n\n');
+}
+
+export function toCSS(
+  resolved: Record<string, unknown>,
+  defaultTheme = 'light',
+): string {
+  const themeVars: [string, Record<string, string>][] = [];
+
+  for (const [theme, tokens] of Object.entries(resolved)) {
+    if (!isPlainObject(tokens)) continue;
+    const vars = flattenVars(tokens);
+    if (Object.keys(vars).length > 0) {
+      themeVars.push([theme, vars]);
+    }
+  }
+
+  const blocks: string[] = [];
+  const defaultEntry = themeVars.find(([theme]) => theme === defaultTheme);
+  const darkEntry = themeVars.find(([theme]) => theme === 'dark');
+
+  if (defaultEntry) {
+    blocks.push(`:root {\n${formatVars(defaultEntry[1])}\n}`);
+  }
+
+  if (darkEntry) {
+    blocks.push(
+      `@media (prefers-color-scheme: dark) {\n  :root:not([data-theme]) {\n${formatVars(darkEntry[1], '    ')}\n  }\n}`,
+    );
+  }
+
+  for (const [theme, vars] of themeVars) {
+    blocks.push(`:root[data-theme='${theme}'] {\n${formatVars(vars)}\n}`);
+  }
+
+  return blocks.join('\n\n');
+}

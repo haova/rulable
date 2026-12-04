@@ -1,0 +1,118 @@
+import { describe, expect, it } from 'vitest';
+import { resetCSS, resolve, toCSS } from '../src/index';
+
+describe('resetCSS', () => {
+  it('returns modern CSS reset rules', () => {
+    const css = resetCSS();
+
+    expect(css).toContain(
+      '*, *::before, *::after {\n  box-sizing: border-box;\n}',
+    );
+    expect(css).toContain(
+      'html {\n  -webkit-text-size-adjust: none;\n  text-size-adjust: none;\n}',
+    );
+    expect(css).toContain(
+      'body {\n  margin: 0;\n  line-height: 1.5;\n  -webkit-font-smoothing: antialiased;\n}',
+    );
+    expect(css).toContain(
+      'img, picture, video, canvas, svg {\n  display: block;\n  max-width: 100%;\n}',
+    );
+    expect(css).toContain(
+      'button, input, select, textarea, optgroup {\n  font: inherit;\n  color: inherit;\n}',
+    );
+    expect(css).toContain(
+      'button, input, select, textarea {\n  border-width: 0;\n  padding: 0;\n}',
+    );
+    expect(css).toContain(
+      'h1, h2, h3, h4, h5, h6, p, blockquote, figure, pre, dl, dd, ul, ol, hr {\n  margin: 0;\n}',
+    );
+    expect(css).toContain(
+      'p, h1, h2, h3, h4, h5, h6 {\n  overflow-wrap: break-word;\n}',
+    );
+    expect(css).toContain('h1, h2, h3, h4, h5, h6 {\n  text-wrap: balance;\n}');
+    expect(css).toContain('p {\n  text-wrap: pretty;\n}');
+    expect(css).toContain(
+      'a {\n  color: inherit;\n  text-decoration: none;\n}',
+    );
+  });
+});
+
+describe('toCSS', () => {
+  it('converts resolved theme tokens into CSS custom property blocks', () => {
+    const resolved = resolve({
+      light: {
+        color: {
+          surface: '#ffffff',
+          accent: '$.color.surface',
+        },
+        typography: {
+          family: ['Inter', 'sans-serif'],
+        },
+      },
+      dark: {
+        color: {
+          surface: '#111111',
+        },
+      },
+      warm: {
+        color: {
+          surface: '#fff7ed',
+        },
+      },
+    });
+
+    expect(toCSS(resolved)).toBe(
+      [
+        ':root {',
+        '  --color-surface: #ffffff;',
+        '  --color-accent: #ffffff;',
+        '  --typography-family: Inter, sans-serif;',
+        '}',
+        '',
+        '@media (prefers-color-scheme: dark) {',
+        '  :root:not([data-theme]) {',
+        '    --color-surface: #111111;',
+        '  }',
+        '}',
+        '',
+        ":root[data-theme='light'] {",
+        '  --color-surface: #ffffff;',
+        '  --color-accent: #ffffff;',
+        '  --typography-family: Inter, sans-serif;',
+        '}',
+        '',
+        ":root[data-theme='dark'] {",
+        '  --color-surface: #111111;',
+        '}',
+        '',
+        ":root[data-theme='warm'] {",
+        '  --color-surface: #fff7ed;',
+        '}',
+      ].join('\n'),
+    );
+  });
+
+  it('supports a custom default theme and skips empty or nullish entries', () => {
+    expect(
+      toCSS(
+        {
+          empty: {},
+          brand: {
+            spacing: { base: '4px', ignored: null, missing: undefined },
+          },
+        },
+        'brand',
+      ),
+    ).toBe(
+      [
+        ':root {',
+        '  --spacing-base: 4px;',
+        '}',
+        '',
+        ":root[data-theme='brand'] {",
+        '  --spacing-base: 4px;',
+        '}',
+      ].join('\n'),
+    );
+  });
+});

@@ -1,7 +1,8 @@
 // Adapter for UnoCSS
 
-import { createStyle } from './core';
-import type { StyleOptions, ResolvedOptions } from './config';
+import type { ResolvedOptions } from './config';
+import { resetCSS, toCSS } from './css';
+import { resolve } from './resolve';
 
 type Declarations = Record<string | symbol, unknown>;
 
@@ -67,6 +68,7 @@ const TYPE_SIZES: Record<string, number> = {
   display: 3,
 };
 
+/** @deprecated */
 function getColorVariables(palette: Palette): string {
   return (
     `--color-primary:${palette.primary};` +
@@ -75,6 +77,7 @@ function getColorVariables(palette: Palette): string {
   );
 }
 
+/** @deprecated */
 function getFamilyVariables(families: Record<string, string>): string {
   let variables = '';
 
@@ -86,6 +89,7 @@ function getFamilyVariables(families: Record<string, string>): string {
 }
 
 // font-body is the root family itself, so it cannot be a family of its own
+/** @deprecated */
 function getFamilyRules(families: Record<string, string>): Rule[] {
   const rules: Rule[] = [
     ['font-body', { 'font-family': 'var(--typography-family)' }],
@@ -103,6 +107,7 @@ function getFamilyRules(families: Record<string, string>): Rule[] {
   return rules;
 }
 
+/** @deprecated */
 function getColorRules(): Rule[] {
   const rules: Rule[] = [];
 
@@ -114,6 +119,7 @@ function getColorRules(): Rule[] {
   return rules;
 }
 
+/** @deprecated */
 function getTypeRules(): Rule[] {
   return Object.entries(TYPE_SIZES).map(([name, times]) => [
     `type-${name}`,
@@ -121,6 +127,7 @@ function getTypeRules(): Rule[] {
   ]);
 }
 
+/** @deprecated */
 function getBorderRules(widths: ResolvedOptions['line']['widths']): Rule[] {
   const rules: Rule[] = [];
   const entries = [['', '1'], ...Object.entries(widths)] as [string, string][];
@@ -144,6 +151,7 @@ function getBorderRules(widths: ResolvedOptions['line']['widths']): Rule[] {
   return rules;
 }
 
+/** @deprecated */
 function getBorderColorRules(): Rule[] {
   return COLOR_NAMES.map((name) => [
     `border-${name}`,
@@ -151,10 +159,12 @@ function getBorderColorRules(): Rule[] {
   ]);
 }
 
+/** @deprecated */
 function getSpacingValue(times: string): string {
   return `calc(var(--spacing-base) * ${times})`;
 }
 
+/** @deprecated */
 function getGapRules(
   gaps: ResolvedOptions['spacing']['gaps'],
   prefix: string,
@@ -181,6 +191,7 @@ function getGapRules(
   return rules;
 }
 
+/** @deprecated */
 function getRadiusGapRules(gaps: ResolvedOptions['spacing']['gaps']): Rule[] {
   const rules: Rule[] = [];
   const targets: Record<string, string[]> = {
@@ -212,6 +223,7 @@ function getRadiusGapRules(gaps: ResolvedOptions['spacing']['gaps']): Rule[] {
   return rules;
 }
 
+/** @deprecated */
 function getSizeRules(
   gaps: ResolvedOptions['spacing']['gaps'],
   prefix: string,
@@ -224,6 +236,7 @@ function getSizeRules(
   ]);
 }
 
+/** @deprecated */
 function getProseRule(
   gaps: ResolvedOptions['spacing']['gaps'],
   widths: ResolvedOptions['line']['widths'],
@@ -299,6 +312,7 @@ function getProseRule(
   ];
 }
 
+/** @deprecated */
 function getCustomCssRule(): Rule {
   const pattern = /^css-\[(-{0,2}[a-zA-Z][\w-]*):(.+)\]$/;
 
@@ -311,6 +325,7 @@ function getCustomCssRule(): Rule {
 type VariantInput = { parent?: string; parentOrder?: number };
 
 // variants can be chained, so a parent is added to the one already there
+/** @deprecated */
 function withParent<T extends VariantInput>(
   input: T,
   parent: string,
@@ -323,6 +338,7 @@ function withParent<T extends VariantInput>(
   };
 }
 
+/** @deprecated */
 function getBreakpointVariants(steps: Record<string, string>) {
   return Object.entries(steps).map(([name, width], index) => {
     const prefix = `${name}:`;
@@ -352,6 +368,7 @@ const STATE_PARENTS: Record<string, string> = {
   hover: '@media (hover:hover)',
 };
 
+/** @deprecated */
 function getStateVariants() {
   return Object.entries(STATES).map(([name, pseudo]) => {
     const prefix = `${name}:`;
@@ -373,51 +390,16 @@ function getStateVariants() {
   });
 }
 
-export function presetHaoVA(options: StyleOptions = {}) {
-  const { line, spacing, typography, color, breakpoint } = createStyle(options);
-
-  const familyVariables = getFamilyVariables(typography.families);
-  const lightVariables = getColorVariables(color.palettes.light);
-  const darkVariables = getColorVariables(color.palettes.dark);
+export function presetHaoVA(options: Record<string, unknown> = {}) {
+  const resolved = resolve(options);
+  const css = [resetCSS(), toCSS(resolved)].filter(Boolean).join('\n\n');
 
   return {
     name: 'haova-style',
     preflights: [
       {
-        getCSS: () =>
-          '*,*::before,*::after{box-sizing:border-box}' +
-          `*,*::before,*::after{border-color:var(--color-${line.color})}` +
-          'button,input,select,textarea,optgroup{font-family:inherit}' +
-          'button,input,select,textarea{border-width:0;padding:0}' +
-          'hr{height:0;border-width:0}' +
-          `:focus-visible{outline:calc(var(--line-width) * ${line.widths.small}) solid var(--color-primary);outline-offset:${getSpacingValue(spacing.gaps.tiny.t)}}` +
-          'h1,h2,h3,h4,h5,h6,p,blockquote,figure,pre,dl,dd,ul,ol,hr{margin:0}' +
-          'a{color:inherit;text-decoration:none}' +
-          `:root{--line-width:${line.width};--line-style:${line.style};--spacing-base:${spacing.base};--typography-size:${typography.size};--typography-family:${typography.family};${familyVariables}}` +
-          `:root{color-scheme:light dark;${lightVariables}}` +
-          `@media (prefers-color-scheme:dark){:root:not([data-theme]){${darkVariables}}}` +
-          `:root[data-theme='light']{color-scheme:light;${lightVariables}}` +
-          `:root[data-theme='dark']{color-scheme:dark;${darkVariables}}` +
-          'body{margin:0;background-color:var(--color-surface);color:var(--color-content);font-size:var(--typography-size);font-family:var(--typography-family)}',
+        getCSS: () => css,
       },
-    ],
-    rules: [
-      getProseRule(spacing.gaps, line.widths),
-      ...getColorRules(),
-      ...getFamilyRules(typography.families),
-      ...getTypeRules(),
-      ...getBorderRules(line.widths),
-      ...getBorderColorRules(),
-      ...getRadiusGapRules(spacing.gaps),
-      ...getGapRules(spacing.gaps, 'p', 'padding'),
-      ...getGapRules(spacing.gaps, 'm', 'margin'),
-      ...getSizeRules(spacing.gaps, 'w', 'width', 'l'),
-      ...getSizeRules(spacing.gaps, 'h', 'height', 't'),
-      getCustomCssRule(),
-    ],
-    variants: [
-      ...getBreakpointVariants(breakpoint.steps),
-      ...getStateVariants(),
     ],
   };
 }
