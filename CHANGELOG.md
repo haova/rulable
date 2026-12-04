@@ -4,6 +4,7 @@
 
 - New theme-first config architecture.
 - Added relationships: `direct`, `ref`, `inherit`, `scale`, `ratio`.
+- New playground built on the 2.0.0 architecture.
 
 ## 1.0.2
 

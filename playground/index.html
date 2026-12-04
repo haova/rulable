@@ -3,7 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-
     <title>HaoVA Style</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,417 +12,194 @@
     />
   </head>
   <body>
-    <header>
-      <strong>HaoVA Style</strong>
-      <nav>
-        <a href="https://github.com/haova/style">GitHub</a>
-        <button id="toggle-scheme">Toggle scheme</button>
-        <button id="default-scheme">Default</button>
-      </nav>
-    </header>
-
-    <main>
-      <div>
-        <p>A configurable styling framework</p>
-        <h1>Anchor in. Relationships out.</h1>
-        <p>
-          Everything below is styled by this framework, from one handful of
-          anchors.
-        </p>
-        <nav>
-          <a href="#color">Color</a>
-          <a href="#type">Typography</a>
-          <a href="#spacing">Spacing</a>
-          <a href="#line">Line</a>
-          <a href="#breakpoint">Breakpoint</a>
-          <a href="#states">States</a>
-          <a href="#prose">Prose</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <strong class="brand">HaoVA Style</strong>
+        <nav class="header-nav">
+          <a href="https://github.com/haova/style">GitHub</a>
+          <button id="toggle-scheme" type="button" class="btn btn-primary">
+            Toggle theme
+          </button>
+          <button id="default-scheme" type="button" class="btn btn-secondary">
+            System
+          </button>
         </nav>
       </div>
+    </header>
 
-      <section id="color">
-        <div>
-          <div>
-            <span>01 · Interpolation · Offset · Inheritance</span>
-          </div>
-          <h2>Color</h2>
-        </div>
-        <div>
-          <div>
-            <div>
-              <div>primary</div>
-              <div>bg-primary</div>
-            </div>
-            <div>
-              <div>surface</div>
-              <div>bg-surface</div>
-            </div>
-            <div>
-              <div>content</div>
-              <div>bg-content</div>
-            </div>
-          </div>
-          <div>
-            <div>
-              <div>text-primary</div>
-            </div>
-            <div>
-              <div>text-surface</div>
-            </div>
-            <div>
-              <div>text-content</div>
-            </div>
-          </div>
-          <div>
-            <div>
-              <div>border-t-medium border-primary</div>
-            </div>
-            <div>
-              <div>border-t-medium border-surface</div>
-            </div>
-            <div>
-              <div>border-t-medium border-content</div>
-            </div>
-          </div>
-          <h3>Customize</h3>
-          <pre><code>presetHaoVA({
-  color: {
-    primary: '#4ab9b2',
-    surface: '#fff',   // anchor
-    content: '#111',   // anchor
-    palettes: {
-      dark: { surface: '#0b1020' },
-    },
-  },
-})</code></pre>
-          <p>
-            <code>surface</code> and <code>content</code> are anchors; light and
-            dark follow from them (flip the scheme from the top bar). Anything
-            you leave out is inherited, per
-            <code>color.fallback</code>
-            (<code>'interpolate'</code> or <code>'default'</code>). Changing
-            <code>surface</code> also moves <code>primary</code>; set it inside
-            a palette to pin it.
-          </p>
-        </div>
+    <main class="container">
+      <section class="hero">
+        <p class="eyebrow">A Configurable Styling Framework</p>
+        <h1 class="hero-title">Anchor in. Relationships out.</h1>
+        <p class="hero-subtitle">
+          Theme-first tokens resolved in dependency order, emitted as CSS
+          variables, and consumed directly in standard CSS.
+        </p>
+        <nav class="anchor-nav" aria-label="Sections">
+          <a href="#colors">Colors</a>
+          <a href="#scale">Scale</a>
+          <a href="#ratio">Ratio</a>
+          <a href="#media">Media Vars</a>
+        </nav>
       </section>
 
-      <section id="type">
-        <div>
-          <div>
-            <span>02 · Multiple · Inheritance</span>
-          </div>
-          <h2>Typography</h2>
-        </div>
-        <div>
-          <div>
-            <code>type-display</code>
-            <div>The quick brown fox</div>
-          </div>
-          <div>
-            <code>type-title</code>
-            <div>The quick brown fox</div>
-          </div>
-          <div>
-            <code>type-section</code>
-            <div>The quick brown fox</div>
-          </div>
-          <div>
-            <code>type-item</code>
-            <div>The quick brown fox</div>
-          </div>
-          <div>
-            <code>type-body</code>
-            <div>The quick brown fox</div>
-          </div>
-          <div>
-            <code>type-caption</code>
-            <div>The quick brown fox</div>
-          </div>
-          <div>
-            <div>
-              <code>font-body</code>
-              <p>Inter — the default family</p>
-            </div>
-            <div>
-              <code>font-heading</code>
-              <p>Fraunces — the heading family</p>
-            </div>
-            <div>
-              <code>font-mono</code>
-              <p>JetBrains Mono — the mono family</p>
-            </div>
-          </div>
-          <h3>Customize</h3>
-          <pre><code>typography: {
-  size: '1rem',                      // anchor
-  family: ['Inter', 'sans-serif'],
-  families: {
-    heading: ['Fraunces', 'serif'],  // inherits family if omitted
-    mono: ['JetBrains Mono', 'monospace'],
-  },
-}</code></pre>
+      <section id="colors" class="section">
+        <header class="section-header">
+          <h2>Theme Colors &amp; Dynamic Refs</h2>
           <p>
-            <code>size</code> is the anchor; every <code>type-*</code> is a
-            fixed factor of it. Each name in <code>families</code> becomes a
-            <code>font-*</code> class, and <code>heading</code> falls back to
-            <code>family</code>.
+            <code>dark</code> inherits <code>$light</code> and overrides only
+            <code>color</code>; <code>on-primary</code> references
+            <code>$.color.surface</code>.
           </p>
-        </div>
-      </section>
-
-      <section id="spacing">
-        <div>
-          <div>
-            <span>03 · Multiple</span>
-          </div>
-          <h2>Spacing</h2>
-        </div>
-        <div>
-          <div>
-            <code>w-tiny · 1× base</code>
-            <div></div>
-          </div>
-          <div>
-            <code>w-small · 2× base</code>
-            <div></div>
-          </div>
-          <div>
-            <code>w-medium · 4× base</code>
-            <div></div>
-          </div>
-          <div>
-            <code>w-large · 8× base</code>
-            <div></div>
-          </div>
-          <div>
-            <code>w-huge · 16× base</code>
-            <div></div>
-          </div>
-          <div>
-            <code>w-giant · 32× base</code>
-            <div></div>
-          </div>
-          <div>
-            <div>pl-tiny</div>
-            <div>pl-small</div>
-            <div>pl-medium</div>
-            <div>pl-large</div>
-            <div>pl-huge</div>
-            <div>pl-giant</div>
-          </div>
-          <h3>Customize</h3>
-          <pre><code>spacing: {
-  base: '0.25rem',          // anchor
-  gaps: {
-    medium: { x: 6, y: 4 }, // change a step
-    card: 12,               // adds p-card, m-card, w-card, radius-card
-  },
-}</code></pre>
-          <p>
-            Every size is a multiple of <code>base</code>. The six names double
-            at each step: <code>tiny</code> 1×, <code>small</code> 2×,
-            <code>medium</code> 4×, <code>large</code> 8×,
-            <code>huge</code> 16×, <code>giant</code> 32×. A gap takes a number,
-            <code>{ x, y }</code> or <code>{ t, r, b, l }</code>.
-          </p>
-        </div>
-      </section>
-
-      <section id="line">
-        <div>
-          <div>
-            <span>04 · Multiple</span>
-          </div>
-          <h2>Line and radius</h2>
-        </div>
-        <div>
-          <div>
-            <div>border-t-tiny</div>
-            <div>border-t-small</div>
-            <div>border-t-medium</div>
-            <div>border-t-large</div>
-            <div>border-t-huge</div>
-            <div>border-t-giant</div>
-          </div>
-          <div>
-            <div>border radius-tiny</div>
-            <div>border-small radius-small</div>
-            <div>border-medium radius-medium</div>
-            <div>border border-primary radius-large</div>
-            <div>border-b</div>
-            <div>border radius-t-medium</div>
-          </div>
-          <h3>Customize</h3>
-          <pre><code>line: {
-  width: '1px',             // anchor
-  style: 'solid',           // 'dashed' | 'dotted'
-  color: 'primary',         // a color name; defaults to content
-  widths: { thick: 6 },     // adds border-thick, border-t-thick, ...
-}</code></pre>
-          <p>
-            <code>border</code> is one <code>width</code>. The six names double
-            at each step: <code>tiny</code> 1×, <code>small</code> 2×,
-            <code>medium</code> 4×, <code>large</code> 8×,
-            <code>huge</code> 16×, <code>giant</code> 32×. The color is a name,
-            so the line follows the palette in light and dark.
-          </p>
-        </div>
-      </section>
-
-      <section id="breakpoint">
-        <div>
-          <div>
-            <span>05 · Multiple</span>
-          </div>
-          <h2>Breakpoint</h2>
-        </div>
-        <div>
-          <div>
-            <div>Padding steps up at every breakpoint.</div>
-          </div>
-          <div>
-            <div>1 column</div>
-            <div>tablet: 2</div>
-            <div>desktop: 3</div>
-            <div>wide: 4</div>
-          </div>
-          <h3>Customize</h3>
-          <pre><code>breakpoint: {
-  base: '40rem',               // anchor
-  steps: { desktop: '70rem' }, // override a step or add one
-}</code></pre>
-          <p>
-            Steps default to <code>base</code> × 1.25 per index:
-            <code>mobile</code>, <code>tablet</code>, <code>desktop</code>,
-            <code>wide</code>. Prefix any class with the step name, e.g.
-            <code>tablet:p-medium</code>.
-          </p>
-        </div>
-      </section>
-
-      <section id="states">
-        <div>
-          <div>
-            <span>06 · Variants</span>
-          </div>
-          <h2>States</h2>
-        </div>
-        <div>
-          <div>
-            <div>
-              <button>Hover me</button>
-              <div>hover:bg-primary hover:text-surface</div>
+        </header>
+        <div class="swatch-grid">
+          <article class="swatch">
+            <div class="swatch-chip swatch-primary"></div>
+            <div class="swatch-meta">
+              <strong>primary</strong>
+              <code>--color-primary</code>
             </div>
-            <div>
-              <button>Tab to me</button>
-              <div>focus-visible:bg-primary focus-visible:text-surface</div>
-            </div>
-            <div>
-              <button>Press me</button>
-              <div>active:bg-content active:text-surface</div>
-            </div>
-            <div>
-              <button disabled>Disabled</button>
-              <div>disabled:text-primary</div>
-            </div>
-            <div>
-              <button>Hover on tablet and up</button>
-              <div>tablet:hover:bg-primary tablet:hover:text-surface</div>
-            </div>
-          </div>
-          <p>
-            Prefix any class with
-            <code>hover:</code>, <code>focus:</code>,
-            <code>focus-visible:</code>, <code>active:</code> or
-            <code>disabled:</code>. They chain with a breakpoint in either
-            order, and <code>hover:</code> applies only where the device can
-            hover. Every focusable element already gets a ring from
-            <code>color.primary</code>, so press Tab to see it.
-          </p>
-        </div>
-      </section>
-
-      <section id="prose">
-        <div>
-          <div>
-            <span>07 · Multiple</span>
-          </div>
-          <h2>Prose</h2>
-        </div>
-        <div>
-          <article>
-            <h1>Heading one</h1>
-            <p>
-              A paragraph with a <a href="#prose">link</a>, some
-              <strong>strong</strong> and <em>emphasized</em> text, and inline
-              <code>code</code>.
-            </p>
-            <h2>Heading two</h2>
-            <ul>
-              <li>An item</li>
-              <li>
-                Another item
-                <ul>
-                  <li>A nested item</li>
-                </ul>
-              </li>
-            </ul>
-            <ol>
-              <li>First</li>
-              <li>Second</li>
-            </ol>
-            <h3>Heading three</h3>
-            <blockquote>A quote has a line on its left side.</blockquote>
-            <pre><code>.prose { }</code></pre>
-            <hr />
-            <table>
-              <thead>
-                <tr>
-                  <th>Tag</th>
-                  <th>Style</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>h1</td>
-                  <td>type-title</td>
-                </tr>
-                <tr>
-                  <td>blockquote</td>
-                  <td>border-l-medium</td>
-                </tr>
-              </tbody>
-            </table>
           </article>
-          <p>
-            <code>prose</code> styles the tags inside it. It has no option of
-            its own: it follows <code>spacing.gaps</code>,
-            <code>line.widths</code> and <code>typography</code>, and a utility
-            on a tag inside overrides it.
-          </p>
+          <article class="swatch">
+            <div class="swatch-chip swatch-surface"></div>
+            <div class="swatch-meta">
+              <strong>surface</strong>
+              <code>--color-surface</code>
+            </div>
+          </article>
+          <article class="swatch">
+            <div class="swatch-chip swatch-surface-alt"></div>
+            <div class="swatch-meta">
+              <strong>surface-alt</strong>
+              <code>--color-surface-alt</code>
+            </div>
+          </article>
+          <article class="swatch">
+            <div class="swatch-chip swatch-content"></div>
+            <div class="swatch-meta">
+              <strong>content</strong>
+              <code>--color-content</code>
+            </div>
+          </article>
+          <article class="swatch">
+            <div class="swatch-chip swatch-muted"></div>
+            <div class="swatch-meta">
+              <strong>muted</strong>
+              <code>--color-muted</code>
+            </div>
+          </article>
+          <article class="swatch">
+            <div class="swatch-chip swatch-border"></div>
+            <div class="swatch-meta">
+              <strong>border</strong>
+              <code>--color-border</code>
+            </div>
+          </article>
         </div>
       </section>
 
-      <section id="escape">
-        <div>
-          <div>
-            <span>08 · No relationship</span>
-          </div>
-          <h2>Escape hatch</h2>
-        </div>
-        <div>
+      <section id="scale" class="section">
+        <header class="section-header">
+          <h2>Linear Scale</h2>
           <p>
-            No relationship, no framework rule. Write the declaration yourself:
+            <code>scale('1rem', 0.25, ['body', 'item', 'section', 'title', 'display'])</code>
           </p>
-          <code>css-[attribute:value]</code>
+        </header>
+        <div class="card type-list">
+          <div class="type-row">
+            <code>--type-size-display</code>
+            <span class="type-sample type-display">Display</span>
+          </div>
+          <div class="type-row">
+            <code>--type-size-title</code>
+            <span class="type-sample type-title">Title</span>
+          </div>
+          <div class="type-row">
+            <code>--type-size-section</code>
+            <span class="type-sample type-section">Section</span>
+          </div>
+          <div class="type-row">
+            <code>--type-size-item</code>
+            <span class="type-sample type-item">Item</span>
+          </div>
+          <div class="type-row">
+            <code>--type-size-body</code>
+            <span class="type-sample type-body">Body</span>
+          </div>
+          <div class="type-row">
+            <code>--type-caption</code>
+            <span class="type-sample type-caption">Caption</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="ratio" class="section">
+        <header class="section-header">
+          <h2>Geometric Ratio</h2>
+          <p>
+            <code>ratio('0.25rem', 2, ['tiny', 'small', 'medium', 'large', 'huge'])</code>
+          </p>
+        </header>
+        <div class="card spacing-list">
+          <div class="spacing-row">
+            <code>--spacing-tiny</code>
+            <div class="spacing-bar bar-tiny"></div>
+          </div>
+          <div class="spacing-row">
+            <code>--spacing-small</code>
+            <div class="spacing-bar bar-small"></div>
+          </div>
+          <div class="spacing-row">
+            <code>--spacing-medium</code>
+            <div class="spacing-bar bar-medium"></div>
+          </div>
+          <div class="spacing-row">
+            <code>--spacing-large</code>
+            <div class="spacing-bar bar-large"></div>
+          </div>
+          <div class="spacing-row">
+            <code>--spacing-huge</code>
+            <div class="spacing-bar bar-huge"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="media" class="section">
+        <header class="section-header">
+          <h2>Media Var Transformer</h2>
+          <p>
+            Standard CSS <code>@media (min-width: var(--breakpoint-*))</code>
+            rewritten at build time to resolved breakpoint values.
+          </p>
+        </header>
+        <div class="bp-grid">
+          <div class="card bp-card bp-mobile">
+            <strong>mobile</strong>
+            <code>40rem</code>
+          </div>
+          <div class="card bp-card bp-tablet">
+            <strong>tablet</strong>
+            <code>50rem</code>
+          </div>
+          <div class="card bp-card bp-desktop">
+            <strong>desktop</strong>
+            <code>62.5rem</code>
+          </div>
+          <div class="card bp-card bp-wide">
+            <strong>wide</strong>
+            <code>78.125rem</code>
+          </div>
         </div>
       </section>
     </main>
 
-    <footer>
-      <small>HaoVA Style</small>
-      <a href="https://github.com/haova/style">GitHub</a>
+    <footer class="site-footer">
+      <div class="container">
+        <p>
+          HaoVA Style 2.0 &mdash;
+          <a href="https://github.com/haova/style">github.com/haova/style</a>
+        </p>
+      </div>
     </footer>
 
     <script type="module" src="./main.ts"></script>

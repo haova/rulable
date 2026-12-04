@@ -59,3 +59,93 @@ An anchor can also reference another value dynamically using `$`:
 | `scale`      | `scale(anchor, step, steps)`  | Generates a linear scale array (count) or object (named step keys).       |
 | `ratio`      | `ratio(anchor, factor, steps)`| Generates a geometric scale array (count) or object (named step keys).    |
 
+## Usage
+
+`@haova/style` is published on GitHub Packages. Add `.npmrc` with a GitHub token that has `read:packages` scope, then install:
+
+```ini
+@haova:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+```bash
+npm i -D @haova/style unocss
+```
+
+Configure `uno.config.ts` (and import `'virtual:uno.css'` in your app entry):
+
+```ts
+import { defineConfig } from 'unocss';
+import { inherit, presetHaoVA, ratio, scale } from '@haova/style';
+
+export default defineConfig({
+  presets: [
+    presetHaoVA({
+      light: {
+        color: {
+          surface: '#ffffff',
+          primary: '#0f766e',
+          accent: '$.color.primary',
+        },
+        spacing: ratio('0.25rem', 2, ['sm', 'md', 'lg']),
+        type: scale('1rem', 0.25, ['body', 'title']),
+        breakpoint: { mobile: '40rem' },
+      },
+      dark: inherit('$light', {
+        color: {
+          surface: '#09090b',
+          primary: '#2dd4bf',
+        },
+      }),
+    }),
+  ],
+});
+```
+
+Generated CSS variables (`light` is emitted on `:root`, `dark` on `@media (prefers-color-scheme: dark)` and `:root[data-theme='dark']`):
+
+```css
+:root {
+  --color-surface: #ffffff;
+  --color-primary: #0f766e;
+  --color-accent: #0f766e;
+  --spacing-sm: 0.25rem;
+  --spacing-md: 0.5rem;
+  --spacing-lg: 1rem;
+  --type-body: 1rem;
+  --type-title: 1.25rem;
+  --breakpoint-mobile: 40rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --color-surface: #09090b;
+    --color-primary: #2dd4bf;
+    ...
+  }
+}
+
+:root[data-theme='dark'] {
+  ...
+}
+```
+
+Use variables in standard CSS (`var(--...)` inside `@media (...)` is resolved at build time), and switch themes via `data-theme`:
+
+```css
+body {
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+@media (min-width: var(--breakpoint-mobile)) {
+  body {
+    font-size: var(--type-title);
+  }
+}
+```
+
+```ts
+document.documentElement.dataset.theme = 'dark'; // remove to follow system preference
+```
+
