@@ -1,22 +1,25 @@
 import type { Ref, Relationship } from './types';
+import { isPlainObject } from './utils';
 
 function identity<T>(value: T): T {
   return value;
 }
 
-export function isRef(value: unknown): value is Ref {
-  return typeof value === 'string' && value.startsWith('$');
-}
+function deepMerge(
+  base: Record<string, unknown>,
+  override: Record<string, unknown>,
+): Record<string, unknown> {
+  const output: Record<string, unknown> = { ...base };
 
-export function isRelationship(value: unknown): value is Relationship {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'resolve' in value &&
-    typeof (value as Relationship).resolve === 'function' &&
-    'args' in value &&
-    Array.isArray((value as Relationship).args)
-  );
+  for (const [key, value] of Object.entries(override)) {
+    const prev = output[key];
+    output[key] =
+      isPlainObject(prev) && isPlainObject(value)
+        ? deepMerge(prev, value)
+        : value;
+  }
+
+  return output;
 }
 
 export function direct<T>(value: T): Relationship<T, [T]> {
@@ -32,8 +35,12 @@ export function inherit<
 >(
   target: Ref | T,
   children: Record<string, unknown> = {},
-): Relationship<T, [T]> {
-  return { args: [target], resolve: identity, children };
+): Relationship<T, [T], Record<string, unknown>> {
+  return {
+    args: [target],
+    children,
+    resolve: (base, overrides = {}) => deepMerge(base, overrides) as T,
+  };
 }
 
 function resolveScaleAt(base: number | string, delta: number, index: number) {

@@ -1,190 +1,136 @@
-import type { Ref, Relationship } from './types';
-import { direct, isRef, isRelationship, ref } from './relationship';
+import type { Container, Ref, Relationship } from './types';
+import { direct } from './relationship';
+import { isArray, isPlainObject, isRef, isRelationship } from './utils';
 
-const MISSING = Symbol('missing');
-
-export function isPlainObject(
-  value: unknown,
-): value is Record<string, unknown> {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    !Array.isArray(value) &&
-    !isRelationship(value)
-  );
+export interface BreakdownEntry {
+  path: string;
+  rel: Relationship;
+  deps: string[];
 }
 
-function getByPath(source: Record<string, unknown>, path: string): unknown {
-  let current: unknown = source;
-
-  for (const key of path.split('.')) {
-    if (isRelationship(current)) {
-      if (!current.children || !(key in current.children)) return MISSING;
-      current = current.children[key];
-    } else if (typeof current === 'object' && current !== null) {
-      if (!(key in current)) return MISSING;
-      current = (current as Record<string, unknown>)[key];
-    } else {
-      return MISSING;
-    }
-  }
-
-  return current;
-}
-
-function setByPath(
-  target: Record<string, unknown>,
-  path: string,
-  value: unknown,
-) {
-  const keys = path.split('.');
-  let current = target;
-
-  for (let i = 0; i < keys.length - 1; i++) {
-    const key = keys[i];
-    if (!isPlainObject(current[key])) {
-      current[key] = {};
-    }
-    current = current[key] as Record<string, unknown>;
-  }
-
-  current[keys[keys.length - 1]] = value;
-}
-
-function deepMerge(
-  base: Record<string, unknown>,
-  override: Record<string, unknown>,
-): Record<string, unknown> {
-  const output: Record<string, unknown> = { ...base };
-
-  for (const [key, value] of Object.entries(override)) {
-    const prev = output[key];
-    output[key] =
-      isPlainObject(prev) && isPlainObject(value)
-        ? deepMerge(prev, value)
-        : value;
-  }
-
-  return output;
-}
-
-function resolveRefPath(refStr: Ref, currentPath: string): string {
+function resolveRef(refStr: Ref, currentPath: string): string {
   const clean = refStr.slice(1);
-  return clean.startsWith('.') ? `${currentPath.split('.')[0]}${clean}` : clean;
+  if (clean.startsWith('.')) {
+    const theme = currentPath.split('.')[1];
+    return `$.${theme}${clean}`;
+  }
+  return `$.${clean}`;
 }
 
-function childPaths(obj: Record<string, unknown>, prefix = ''): string[] {
-  return Object.keys(obj).map((key) => (prefix ? `${prefix}.${key}` : key));
+export function breakdown(parent: string, input: Container): BreakdownEntry[] {
+  const keys = isArray(input) ? Array.from(input.keys()) : Object.keys(input);
+  const values: BreakdownEntry[] = [];
+
+  for (const key of keys) {
+    const value = (input as Record<string | number, unknown>)[key];
+    const path = `${parent}.${key}`;
+
+    if (isPlainObject(value) || isArray(value)) {
+      const children = breakdown(path, value);
+      values.push(
+        { path, rel: direct(value), deps: children.map((c) => c.path) },
+        ...children,
+      );
+    } else if (isRelationship(value)) {
+      const args = breakdown(`${path}.@args`, value.args);
+      const children = value.children ? breakdown(path, value.children) : [];
+      values.push(
+        {
+          path,
+          rel: value,
+          deps: [...args.map((a) => a.path), ...children.map((c) => c.path)],
+        },
+        ...args,
+        ...children,
+      );
+    } else {
+      values.push({
+        path,
+        rel: direct(value),
+        deps: isRef(value) ? [resolveRef(value, path)] : [],
+      });
+    }
+  }
+
+  return values;
 }
 
-export function collect(input: Record<string, unknown>) {
-  const stack: string[] = [];
-  const tree: [string, Relationship][] = [];
+export function sort(entries: BreakdownEntry[]): BreakdownEntry[] {
+  const map = new Map(entries.map((entry) => [entry.path, entry]));
+  const result: BreakdownEntry[] = [];
   const seen = new Set<string>();
   const visiting = new Set<string>();
 
-  const pushKeys = (paths: string[], parent?: string) => {
-    let pushed = false;
-
-    for (let i = paths.length - 1; i >= 0; i--) {
-      const target = paths[i];
-      if (target === parent || visiting.has(target)) {
-        throw new Error(`Circular reference detected at "${target}"`);
-      }
-      if (!seen.has(target)) {
-        stack.push(target);
-        pushed = true;
-      }
-    }
-
-    if (pushed && parent) {
-      visiting.add(parent);
-    }
-
-    return pushed;
-  };
-
-  pushKeys(childPaths(input));
-
-  while (stack.length > 0) {
-    const path = stack[stack.length - 1];
-
+  const visit = (path: string) => {
+    if (seen.has(path)) return;
     if (visiting.has(path)) {
-      visiting.delete(path);
-      stack.pop();
-      const value = getByPath(input, path);
-      tree.push([path, isRef(value) ? ref(value) : (value as Relationship)]);
-      continue;
+      throw new Error(`Circular reference detected at "${path}"`);
     }
 
-    if (seen.has(path)) {
-      stack.pop();
-      continue;
-    }
-    seen.add(path);
-
-    const value = getByPath(input, path);
-    if (value === MISSING) {
+    const entry = map.get(path);
+    if (!entry) {
       throw new Error(`Missing reference "${path}"`);
     }
 
-    if (isPlainObject(value)) {
-      stack.pop();
-      pushKeys(childPaths(value, path));
-    } else if (isRelationship(value)) {
-      const deps = [
-        ...value.args.filter(isRef).map((arg) => resolveRefPath(arg, path)),
-        ...(value.children ? childPaths(value.children, path) : []),
-      ];
-
-      if (!pushKeys(deps, path)) {
-        stack.pop();
-        tree.push([path, value]);
-      }
-    } else if (isRef(value)) {
-      if (!pushKeys([resolveRefPath(value, path)], path)) {
-        stack.pop();
-        tree.push([path, ref(value)]);
-      }
-    } else {
-      stack.pop();
-      tree.push([path, direct(value)]);
+    visiting.add(path);
+    for (const dep of entry.deps) {
+      visit(dep);
     }
+    visiting.delete(path);
+    seen.add(path);
+    result.push(entry);
+  };
+
+  for (const entry of entries) {
+    visit(entry.path);
   }
 
-  return tree;
+  return result;
+}
+
+function buildContainer(
+  prefix: string,
+  shape: Container,
+  resolved: Map<string, unknown>,
+): Container {
+  if (isArray(shape)) {
+    return shape.map((_, i) => resolved.get(`${prefix}.${i}`));
+  }
+  return Object.fromEntries(
+    Object.keys(shape).map((k) => [k, resolved.get(`${prefix}.${k}`)]),
+  );
 }
 
 export function resolve(
   input: Record<string, unknown>,
 ): Record<string, unknown> {
-  const tree = collect(input);
-  const result: Record<string, unknown> = {};
+  const entries = sort(breakdown('$', input));
+  const resolved = new Map<string, unknown>();
 
-  for (const [path, rel] of tree) {
-    const args = rel.args.map((arg) => {
-      if (!isRef(arg)) return arg;
-      const target = resolveRefPath(arg, path);
-      const resolved = getByPath(result, target);
-      if (resolved === MISSING) {
-        throw new Error(`Missing reference "${target}"`);
-      }
-      return resolved;
+  for (const { path, rel, deps } of entries) {
+    const args = rel.args.map((arg, i) => {
+      const argPath = `${path}.@args.${i}`;
+      if (resolved.has(argPath)) return resolved.get(argPath);
+      return isRef(arg) ? resolved.get(deps[0]) : arg;
     });
 
-    const value = rel.resolve(...args);
-
-    if (rel.children && isPlainObject(value)) {
-      const existing = getByPath(result, path);
-      setByPath(
-        result,
-        path,
-        isPlainObject(existing) ? deepMerge(value, existing) : { ...value },
-      );
-    } else {
-      setByPath(result, path, value);
+    if (
+      rel.children === undefined &&
+      rel.args.length === 1 &&
+      !resolved.has(`${path}.@args.0`) &&
+      (isPlainObject(rel.args[0]) || isArray(rel.args[0]))
+    ) {
+      resolved.set(path, buildContainer(path, rel.args[0], resolved));
+      continue;
     }
+
+    const value =
+      rel.children !== undefined
+        ? rel.resolve(...args, buildContainer(path, rel.children, resolved))
+        : rel.resolve(...args);
+
+    resolved.set(path, value);
   }
 
-  return result;
+  return buildContainer('$', input, resolved) as Record<string, unknown>;
 }

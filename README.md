@@ -30,11 +30,11 @@ _A Configurable Styling Framework_
 3. Output:  --<name-path>: <computed value>;
 ```
 
-| Component    | Role                                             |
-| ------------ | ------------------------------------------------ |
-| Anchor       | Base value for derivation                        |
-| Parameter    | Controls how the value is derived                |
-| Relationship | Rule that transforms an anchor with a parameter  |
+| Component    | Role                                            |
+| ------------ | ----------------------------------------------- |
+| Anchor       | Base value for derivation                       |
+| Parameter    | Controls how the value is derived               |
+| Relationship | Rule that transforms an anchor with a parameter |
 
 ## Anchors
 
@@ -51,13 +51,31 @@ An anchor can also reference another value dynamically using `$`:
 
 ## Relationships
 
-| Relationship | Signature                   | Description                                                            |
-| ------------ | --------------------------- | ---------------------------------------------------------------------- |
-| `direct`     | `direct(value)`             | Uses a literal value directly without transformation.                  |
-| `ref`        | `ref(target)`               | Resolves to the value of another `$` reference target.                 |
-| `inherit`    | `inherit(target, children)` | Inherits a base object and deep-merges child overrides.                |
-| `scale`      | `scale(anchor, step, steps)`  | Generates a linear scale array (count) or object (named step keys).       |
-| `ratio`      | `ratio(anchor, factor, steps)`| Generates a geometric scale array (count) or object (named step keys).    |
+Một hàm relationship có cấu trúc như sau:
+
+**hàm resolve**
+
+```ts
+function resolveRelation(args, children) {
+  /* ... */
+}
+
+function relation(param, children) {
+  return {
+    args: [param],
+    children,
+    resolve: resolveRelation,
+  };
+}
+```
+
+| Relationship | Signature                      | Description                                                            |
+| ------------ | ------------------------------ | ---------------------------------------------------------------------- |
+| `direct`     | `direct(value)`                | Uses a literal value directly without transformation.                  |
+| `ref`        | `ref(target)`                  | Resolves to the value of another `$` reference target.                 |
+| `inherit`    | `inherit(target, children)`    | Inherits a base object and deep-merges child overrides.                |
+| `scale`      | `scale(anchor, step, steps)`   | Generates a linear scale array (count) or object (named step keys).    |
+| `ratio`      | `ratio(anchor, factor, steps)` | Generates a geometric scale array (count) or object (named step keys). |
 
 ## Usage
 
@@ -148,4 +166,3 @@ body {
 ```ts
 document.documentElement.dataset.theme = 'dark'; // remove to follow system preference
 ```
-

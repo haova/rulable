@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1
+
+- Reworked `resolve` (`breakdown` -> `sort` -> `resolve`) with nested `args` and `children` support.
+
 ## 2.0.0
 
 - New theme-first config architecture.

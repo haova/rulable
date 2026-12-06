@@ -1,4 +1,4 @@
-import { isPlainObject } from './resolve';
+import { isPlainObject } from './utils';
 
 export function flattenVars(
   source: Record<string, unknown>,

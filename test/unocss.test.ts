@@ -50,7 +50,7 @@ describe('presetHaoVA', () => {
           },
         },
       }),
-    ).toThrow('Missing reference "light.color.missing"');
+    ).toThrow('Missing reference "$.light.color.missing"');
   });
 
   it('replaces var(--...) inside @media preludes while keeping body vars intact', async () => {

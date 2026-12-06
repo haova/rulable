@@ -2,7 +2,7 @@
 
 import { createStyle } from './core';
 import { flattenVars, resetCSS, toCSS } from './css';
-import { isPlainObject } from './resolve';
+import { isPlainObject } from './utils';
 
 type CodeString = {
   original: string;
