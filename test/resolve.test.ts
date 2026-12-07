@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inherit, ratio, scale } from '../src/relationship';
+import { inherit, ratio, scale } from '../src/relationships';
 import { breakdown, resolve, sort } from '../src/resolve';
 import type { Container, Relationship } from '../src/types';
 
@@ -29,7 +29,10 @@ function withChildren<T, C extends Container>(
 
 describe('breakdown & sort', () => {
   it('breaks down primitives, refs, objects, arrays, relationships, nested args, and children', () => {
-    const nestedRel = mockRel((v: string) => v, mockRel((v: string) => v, 'nested'));
+    const nestedRel = mockRel(
+      (v: string) => v,
+      mockRel((v: string) => v, 'nested'),
+    );
     const objArgRel = mockRel((v: { x: number }) => v, { x: 1 });
     const withObjChildren = withChildren('$base', {
       child: 1,
@@ -176,10 +179,9 @@ describe('resolve values', () => {
         (v: string) => `${v}!`,
         mockRel((v: string) => v.toUpperCase(), 'nested'),
       ),
-      objArgRel: mockRel(
-        (v: { x: number }) => v.x + 1,
-        { x: mockRel((n: number) => n, 1) } as unknown as { x: number },
-      ),
+      objArgRel: mockRel((v: { x: number }) => v.x + 1, {
+        x: mockRel((n: number) => n, 1),
+      } as unknown as { x: number }),
       withObjChildren: withChildren('$base', {
         child: 1,
         sub: mockRel((v: number) => v, 2),

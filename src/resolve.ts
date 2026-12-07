@@ -1,5 +1,5 @@
 import type { Container, Ref, Relationship } from './types';
-import { direct } from './relationship';
+import { direct } from './relationships';
 import { isArray, isPlainObject, isRef, isRelationship } from './utils';
 
 export interface BreakdownEntry {

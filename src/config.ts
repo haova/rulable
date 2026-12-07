@@ -1,4 +1,4 @@
-import type { ColorFormat } from './color';
+import type { ColorFormat } from './relationships/color';
 
 type DeepRequired<T> = T extends string[]
   ? string
