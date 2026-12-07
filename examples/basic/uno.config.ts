@@ -1,5 +1,5 @@
 import { defineConfig } from 'unocss';
-import { inherit, presetHaoVA, ratio, scale } from '../src/index';
+import { inherit, presetHaoVA, ratio, scale } from '../../src/index';
 
 export default defineConfig({
   presets: [

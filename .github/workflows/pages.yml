@@ -1,4 +1,4 @@
-name: Deploy playground
+name: Deploy site
 
 on:
   push:
@@ -24,10 +24,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx vite build playground --base / --outDir ../dist-playground --emptyOutDir
+      - run: npm run build:site
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist-playground
+          path: dist-site
 
   deploy:
     needs: build

@@ -2,11 +2,16 @@
 
 _A Configurable Styling Framework_
 
-[Playground](https://style.haova.me)
+## Examples
+
+- [Basic](https://style.haova.me/basic/) - Token showcase with light/dark themes, scales, ratios, and media variables.
+- [Minimalism](https://style.haova.me/minimalism/) - Personal page with theme-adapted typography, spacing, and layout.
+- [Brutalism](https://style.haova.me/brutalism/) - Industrial fashion landing page with exposed grid borders and marquee.
+- [Maximalism](https://style.haova.me/maximalism/) - Flower shop with layered colors, mixed typefaces, and patterns.
 
 ## Goals
 
-- **Standard by default.** Sensible, accessible defaults grounded in design rules, so a minimal configuration produces a coherent baseline.
+- **Coherent by rule.** A modern CSS reset, composable relationships, and standard CSS output give every project a solid foundation without imposing a fixed token schema.
 - **Expressive by theme.** Every theme owns its own anchors and relationships, shaping color, space, and rhythm to convey a distinct mood.
 - **Limitless by design.** Every default - from anchors to relationship parameters - can be configured or overridden, with safe fallbacks that keep the system resilient.
 
@@ -21,6 +26,17 @@ _A Configurable Styling Framework_
   }
 }
 ```
+
+**Specific `<theme>`**
+
+Every theme is emitted on `:root[data-theme='<theme>']`.
+
+- `light` - default theme, also emitted on `:root`.
+- `dark` - also emitted on `@media (prefers-color-scheme: dark)` for `:root:not([data-theme])`.
+
+**Specific `<name-1>`**
+
+- `breakpoint` - resolved at build time from the default theme inside `@media (...)`.
 
 ## Rules
 
@@ -51,31 +67,31 @@ An anchor can also reference another value dynamically using `$`:
 
 ## Relationships
 
-Một hàm relationship có cấu trúc như sau:
+**Built-in Relationships**
 
-**hàm resolve**
+- `direct(value)` - uses a literal value directly without transformation.
+- `ref(target)` - resolves to the value of another `$` reference target.
+- `inherit(target, children)` - inherits a base object and deep-merges child overrides.
+- `scale(anchor, step, steps)` - generates a linear scale array (count) or object (named step keys).
+- `ratio(anchor, factor, steps)` - generates a geometric scale array (count) or object (named step keys).
+
+**Custom Relationships**
+
+A relationship is an object with `args`, optional `children`, and `resolve(...args, children?)`. Any `$` references or nested relationships inside `args` and `children` are resolved before `resolve` runs:
 
 ```ts
-function resolveRelation(args, children) {
+function resolveRelation(anchor, param, children) {
   /* ... */
 }
 
-function relation(param, children) {
+function relation(anchor, param, children) {
   return {
-    args: [param],
+    args: [anchor, param],
     children,
     resolve: resolveRelation,
   };
 }
 ```
-
-| Relationship | Signature                      | Description                                                            |
-| ------------ | ------------------------------ | ---------------------------------------------------------------------- |
-| `direct`     | `direct(value)`                | Uses a literal value directly without transformation.                  |
-| `ref`        | `ref(target)`                  | Resolves to the value of another `$` reference target.                 |
-| `inherit`    | `inherit(target, children)`    | Inherits a base object and deep-merges child overrides.                |
-| `scale`      | `scale(anchor, step, steps)`   | Generates a linear scale array (count) or object (named step keys).    |
-| `ratio`      | `ratio(anchor, factor, steps)` | Generates a geometric scale array (count) or object (named step keys). |
 
 ## Usage
 

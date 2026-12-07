@@ -27,7 +27,8 @@
   },
   "scripts": {
     "prepublishOnly": "npm run typecheck && npm test && npm run build",
-    "dev": "vite playground --open",
+    "example": "node scripts/example.mjs",
+    "build:site": "node scripts/build-site.mjs",
     "format": "prettier . --write",
     "typecheck": "tsc --noEmit",
     "build": "tsup src/index.ts --format esm,cjs --dts --clean",
