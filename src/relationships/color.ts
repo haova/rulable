@@ -4,17 +4,18 @@ import { isPlainObject } from '../utils';
 export type ColorFormat = 'oklch' | 'hex' | 'rgb' | 'rgba';
 export type ColorTheme = 'light' | 'dark';
 
-const LIGHT_L = 1;
-const DARK_L = 0.18;
+const L_MAX = 1;
+const L_MAX_TINT = 0.98;
+const L_MIN = 0.18;
 
 const SURFACE_L: Record<ColorTheme, number> = {
-  light: LIGHT_L,
-  dark: DARK_L,
+  light: L_MAX,
+  dark: L_MIN,
 };
 
 const CONTENT_L: Record<ColorTheme, number> = {
-  light: DARK_L,
-  dark: LIGHT_L,
+  light: L_MIN,
+  dark: L_MAX,
 };
 
 const VALID_FORMATS = new Set<ColorFormat>(['oklch', 'hex', 'rgb', 'rgba']);
@@ -152,7 +153,9 @@ function formatColorValue(input: OklchColor, format: ColorFormat): string {
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   }
 
-  const body = `${round(input.l)} ${round(input.c)} ${round(input.h)}`;
+  const c = round(input.c);
+  const h = c === 0 ? 0 : round(input.h);
+  const body = `${round(input.l)} ${c} ${h}`;
   return alpha === 1 ? `oklch(${body})` : `oklch(${body} / ${alpha})`;
 }
 
@@ -190,21 +193,55 @@ export function color<
   };
 }
 
+function isInSrgbGamut(l: number, c: number, h: number): boolean {
+  const { r, g, b } = oklchToSrgb(l, c, h);
+  return (
+    r >= -1e-4 &&
+    r <= 1 + 1e-4 &&
+    g >= -1e-4 &&
+    g <= 1 + 1e-4 &&
+    b >= -1e-4 &&
+    b <= 1 + 1e-4
+  );
+}
+
+function fitChroma(l: number, c: number, h: number): number {
+  if (c <= 0 || isInSrgbGamut(l, c, h)) return c;
+
+  let lo = 0;
+  let hi = c;
+  for (let i = 0; i < 16; i++) {
+    const mid = (lo + hi) / 2;
+    if (isInSrgbGamut(l, mid, h)) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return lo;
+}
+
 export function resolveSurface(
   theme: ColorTheme = 'light',
   format: ColorFormat = 'hex',
+  tint?: string,
 ): string {
-  const l = SURFACE_L[theme] ?? SURFACE_L.light;
-  const safeFormat = VALID_FORMATS.has(format) ? format : 'hex';
-  return formatColorValue({ l, c: 0, h: 0, alpha: 1 }, safeFormat);
+  const baseL = SURFACE_L[theme];
+  const parsedTint = tint ? parseColorValue(tint) : null;
+  const l = parsedTint && baseL === L_MAX ? L_MAX_TINT : baseL;
+  const h = parsedTint ? parsedTint.h : 0;
+  const c = parsedTint ? fitChroma(l, parsedTint.c * 0.1, h) : 0;
+
+  return formatColorValue({ l, c, h, alpha: 1 }, format);
 }
 
 export function surface(
   theme: ColorTheme | Ref = 'light',
   format: ColorFormat | Ref = 'hex',
-): Relationship<string, [ColorTheme, ColorFormat]> {
+  tint?: string | Ref,
+): Relationship<string, [ColorTheme, ColorFormat, string?]> {
   return {
-    args: [theme, format],
+    args: tint === undefined ? [theme, format] : [theme, format, tint],
     resolve: resolveSurface,
   };
 }
@@ -212,18 +249,201 @@ export function surface(
 export function resolveContent(
   theme: ColorTheme = 'light',
   format: ColorFormat = 'hex',
+  tint?: string,
 ): string {
-  const l = CONTENT_L[theme] ?? CONTENT_L.light;
-  const safeFormat = VALID_FORMATS.has(format) ? format : 'hex';
-  return formatColorValue({ l, c: 0, h: 0, alpha: 1 }, safeFormat);
+  const baseL = CONTENT_L[theme];
+  const parsedTint = tint ? parseColorValue(tint) : null;
+  const l = parsedTint && baseL === L_MAX ? L_MAX_TINT : baseL;
+  const h = parsedTint ? parsedTint.h : 0;
+  const c = parsedTint ? fitChroma(l, parsedTint.c * 0.1, h) : 0;
+
+  return formatColorValue({ l, c, h, alpha: 1 }, format);
 }
 
 export function content(
   theme: ColorTheme | Ref = 'light',
   format: ColorFormat | Ref = 'hex',
-): Relationship<string, [ColorTheme, ColorFormat]> {
+  tint?: string | Ref,
+): Relationship<string, [ColorTheme, ColorFormat, string?]> {
   return {
-    args: [theme, format],
+    args: tint === undefined ? [theme, format] : [theme, format, tint],
     resolve: resolveContent,
+  };
+}
+
+export const WCAG_CONTRAST = {
+  AA_LARGE: 0.4,
+  AA: 0.5,
+  AAA: 0.6,
+} as const;
+
+export function contrastRatio(l1: number, l2: number): number {
+  return Number(Math.abs(l1 - l2).toFixed(4));
+}
+
+export function resolveColorMix(
+  first: string,
+  second: string,
+  amount = 0.5,
+  format: ColorFormat = 'hex',
+): string {
+  const t = Number.isFinite(amount) ? clamp01(amount) : 0.5;
+  const start = parseColorValue(first);
+  const end = parseColorValue(second);
+
+  if (!start || !end) {
+    return t >= 0.5 && end ? second : first;
+  }
+
+  let h: number;
+  if (start.c === 0) {
+    h = end.h;
+  } else if (end.c === 0) {
+    h = start.h;
+  } else {
+    let diff = end.h - start.h;
+    if (diff > 180) diff -= 360;
+    else if (diff < -180) diff += 360;
+    h = (((start.h + diff * t) % 360) + 360) % 360;
+  }
+
+  return formatColorValue(
+    {
+      l: start.l + (end.l - start.l) * t,
+      c: start.c + (end.c - start.c) * t,
+      h,
+      alpha: start.alpha + (end.alpha - start.alpha) * t,
+    },
+    format,
+  );
+}
+
+export function colorMix(
+  first: string | Ref,
+  second: string | Ref,
+  amount: number | Ref = 0.5,
+  format: ColorFormat | Ref = 'hex',
+): Relationship<string, [string, string, number, ColorFormat]> {
+  return {
+    args: [first, second, amount, format],
+    resolve: resolveColorMix,
+  };
+}
+
+export function resolveContrastColor(
+  color: string,
+  against: string,
+  targetDeltaL: number,
+  format: ColorFormat = 'hex',
+): string {
+  const fg = parseColorValue(color);
+  const bg = parseColorValue(against);
+
+  if (!fg || !bg) return color;
+
+  const delta = Number.isFinite(targetDeltaL) ? Math.abs(targetDeltaL) : 0;
+  const l =
+    Math.abs(fg.l - bg.l) >= delta
+      ? fg.l
+      : bg.l < 0.5
+        ? Math.min(1, bg.l + delta)
+        : Math.max(0, bg.l - delta);
+  const c = fitChroma(l, fg.c, fg.h);
+
+  return formatColorValue({ l, c, h: fg.h, alpha: fg.alpha }, format);
+}
+
+export function contrastColor(
+  first: string | Ref,
+  second: string | Ref,
+  targetDeltaL: number | Ref,
+  format: ColorFormat | Ref = 'hex',
+): Relationship<string, [string, string, number, ColorFormat]> {
+  return {
+    args: [first, second, targetDeltaL, format],
+    resolve: resolveContrastColor,
+  };
+}
+
+export function resolveRotateHue(
+  color: string,
+  deg: number,
+  format: ColorFormat = 'hex',
+): string {
+  const fg = parseColorValue(color);
+  if (!fg) return color;
+
+  const shift = Number.isFinite(deg) ? deg : 0;
+  const h = (((fg.h + shift) % 360) + 360) % 360;
+  const c = fitChroma(fg.l, fg.c, h);
+
+  return formatColorValue({ l: fg.l, c, h, alpha: fg.alpha }, format);
+}
+
+export function rotateHue(
+  color: string | Ref,
+  deg: number | Ref,
+  format: ColorFormat | Ref = 'hex',
+): Relationship<string, [string, number, ColorFormat]> {
+  return {
+    args: [color, deg, format],
+    resolve: resolveRotateHue,
+  };
+}
+
+export const COLOR_HARMONY = {
+  monochromatic: [0.15, -0.15],
+  complementary: [180],
+  analogous: [-30, 30],
+  triadic: [120, 240],
+  tetradic: [90, 180, 270],
+} as const;
+
+export type ColorHarmony = keyof typeof COLOR_HARMONY;
+
+export function resolveHarmony(
+  color: string,
+  type: ColorHarmony,
+  names?: string[],
+  format: ColorFormat = 'hex',
+): Record<string, string> {
+  if (type === 'monochromatic') {
+    const fg = parseColorValue(color);
+    if (!fg) return {};
+    const shifts =
+      fg.l < 0.25 ? [0.15, 0.3] : fg.l > 0.75 ? [-0.15, -0.3] : [0.15, -0.15];
+    return Object.fromEntries(
+      shifts.map((deltaL, index) => {
+        const l = clamp01(fg.l + deltaL);
+        const c = fitChroma(l, fg.c, fg.h);
+        return [
+          names?.[index] ?? String(index),
+          formatColorValue({ l, c, h: fg.h, alpha: fg.alpha }, format),
+        ];
+      }),
+    );
+  }
+
+  const angles = COLOR_HARMONY[type] ?? [];
+  return Object.fromEntries(
+    angles.map((deg, index) => [
+      names?.[index] ?? String(index),
+      resolveRotateHue(color, deg, format),
+    ]),
+  );
+}
+
+export function harmony(
+  color: string | Ref,
+  type: ColorHarmony | Ref,
+  names?: string[] | Ref,
+  format: ColorFormat | Ref = 'hex',
+): Relationship<
+  Record<string, string>,
+  [string, ColorHarmony, string[] | undefined, ColorFormat]
+> {
+  return {
+    args: [color, type, names, format],
+    resolve: resolveHarmony,
   };
 }

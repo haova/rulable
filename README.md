@@ -2,9 +2,10 @@
 
 _A Configurable Styling Framework_
 
+[Showcase](https://style.haova.me/showcase/)
+
 ## Examples
 
-- [Basic](https://style.haova.me/basic/) - Token showcase with light/dark themes, scales, ratios, and media variables.
 - [Minimalism](https://style.haova.me/minimalism/) - Personal page with theme-adapted typography, spacing, and layout.
 - [Brutalism](https://style.haova.me/brutalism/) - Industrial fashion landing page with exposed grid borders and marquee.
 - [Maximalism](https://style.haova.me/maximalism/) - Flower shop with layered colors, mixed typefaces, and patterns.
@@ -65,6 +66,8 @@ An anchor can also reference another value dynamically using `$`:
 - `$.<name-1>.<name-2>` - references a value within the current theme (e.g. `$.color.surface`).
 - `$<theme>.<name-1>.<name-2>` - references a value from a specific theme (e.g. `$light.color.primary`).
 
+A `$` reference resolves to the target's computed value (not its rule), evaluated once in dependency order.
+
 ## Relationships
 
 **Built-in Relationships**
@@ -74,6 +77,13 @@ An anchor can also reference another value dynamically using `$`:
 - `inherit(target, children)` - inherits a base object and deep-merges child overrides.
 - `scale(anchor, step, steps)` - generates a linear scale array (count) or object (named step keys).
 - `ratio(anchor, factor, steps)` - generates a geometric scale array (count) or object (named step keys).
+- `color(anchor, format)` - converts a color string or color object to `oklch` (default), `hex`, `rgb`, or `rgba`.
+- `surface(primary, mode, format)` - derives a light or dark surface color from a primary anchor.
+- `content(primary, mode, format)` - derives a light or dark content color from a primary anchor.
+- `mix(from, to, amount, format)` - mixes two colors in OKLab by a ratio between `0` and `1`.
+- `contrast(background, first, second)` - picks whichever candidate has higher contrast against `background`.
+- `subtle(primary, surface, content, amount, format)` - shifts `primary` lightly toward `surface` along the `surface`-`content` lightness span.
+- `strong(primary, surface, content, amount, format)` - shifts `primary` lightly toward `content` along the `surface`-`content` lightness span.
 
 **Custom Relationships**
 

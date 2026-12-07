@@ -3,6 +3,9 @@
 ## 2.0.1
 
 - Reworked `resolve` (`breakdown` -> `sort` -> `resolve`) with nested `args` and `children` support.
+- Organized relationships under `src/relationships/` (`base`, `scale`, `color`).
+- Added color relationships: `color`, `surface`, `content`, `colorMix`, `contrastColor`, `rotateHue`, and `harmony`.
+- Playground -> examples.
 
 ## 2.0.0
 

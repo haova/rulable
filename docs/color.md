@@ -15,17 +15,19 @@ deltaL = | L1 - L2 |
 With the WCAG-equivalent levels:
 
 - `deltaL >= 0.4`: AA Large.
-- `deltaL >= 0.5`: AA Normal/AAA Large.
-- `deltaL >= 0.6`: AAA Normal.
+- `deltaL >= 0.5`: AA.
+- `deltaL >= 0.6`: AAA.
 
 ## Surface & Content
 
 Use L to determine colors on light/dark.
 
-- The lighter color has `L = 1` (equivalent to #FFFFFF).
-- The darker color has `L = 0.18` (equivalent to #121212).
+- `Lmax = 1` (equivalent to #FFFFFF).
+- `Lmin = 0.18` (equivalent to #121212).
 
 | L       | light | dark |
 | ------- | ----- | ---- |
-| surface | 1     | 0.18 |
-| content | 0.18  | 1    |
+| surface | Lmax  | Lmin |
+| content | Lmin  | Lmax |
+
+When tinted, `Lmax = 0.98` so the tint remains visible.
