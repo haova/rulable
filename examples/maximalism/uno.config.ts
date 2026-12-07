@@ -1,25 +1,39 @@
 import { defineConfig } from 'unocss';
-import { inherit, presetHaoVA, ratio } from '../../src/index';
+import {
+  WCAG_CONTRAST,
+  colorMix,
+  content,
+  contrastColor,
+  inherit,
+  presetHaoVA,
+  ratio,
+  rotateHue,
+  surface,
+} from '../../src/index';
 
 export default defineConfig({
   presets: [
     presetHaoVA({
       light: {
         color: {
-          cream: '#fff5e4',
-          paper: '#ffffff',
-          ink: '#1a0e24',
-          muted: '#573b66',
+          cream: surface('light', 'hex', '#fff5e4'),
+          paper: surface('light'),
+          ink: content('light', 'hex', '#441366'),
+          muted: contrastColor(
+            colorMix('$.color.cream', '$.color.ink', 0.65),
+            '$.color.cream',
+            WCAG_CONTRAST.AA,
+          ),
           butter: '#ffd447',
           magenta: '#e6226b',
-          cobalt: '#2244e8',
-          emerald: '#0e8a62',
-          tangerine: '#ff5d1a',
-          plum: '#441366',
-          'hero-from': '#fff8eb',
+          cobalt: rotateHue('$.color.magenta', -105),
+          emerald: rotateHue('$.color.magenta', 155),
+          tangerine: rotateHue('$.color.butter', -45),
+          plum: colorMix('$.color.ink', '$.color.magenta', 0.25),
+          'hero-from': colorMix('$.color.cream', '$.color.paper', 0.5),
           'hero-to': '$.color.butter',
-          'on-dark': '#fff8ec',
-          'on-bright': '#1a0e24',
+          'on-dark': content('dark', 'hex', '#fff5e4'),
+          'on-bright': '$.color.ink',
         },
         spacing: ratio('0.5rem', 1.5, ['xs', 'sm', 'md', 'lg', 'xl']),
         type: {
@@ -40,20 +54,44 @@ export default defineConfig({
       },
       dark: inherit('$light', {
         color: {
-          cream: '#140a20',
-          paper: '#221236',
-          ink: '#fff4e1',
-          muted: '#cbb6dc',
-          butter: '#ffcf38',
-          magenta: '#ff478a',
-          cobalt: '#5b78ff',
-          emerald: '#20d49a',
-          tangerine: '#ff7a3d',
-          plum: '#2e164a',
-          'hero-from': '#2b1246',
-          'hero-to': '#5e1758',
-          'on-dark': '#fff8ec',
-          'on-bright': '#140a20',
+          cream: surface('dark', 'hex', '#441366'),
+          paper: colorMix('$.color.cream', '$.color.plum', 0.45),
+          ink: content('dark', 'hex', '#fff5e4'),
+          muted: contrastColor(
+            colorMix('$.color.cream', '$.color.ink', 0.7),
+            '$.color.cream',
+            WCAG_CONTRAST.AA,
+          ),
+          butter: contrastColor(
+            '$light.color.butter',
+            '$.color.cream',
+            WCAG_CONTRAST.AA,
+          ),
+          magenta: contrastColor(
+            '$light.color.magenta',
+            '$.color.cream',
+            WCAG_CONTRAST.AA,
+          ),
+          cobalt: contrastColor(
+            '$light.color.cobalt',
+            '$.color.cream',
+            WCAG_CONTRAST.AA,
+          ),
+          emerald: contrastColor(
+            '$light.color.emerald',
+            '$.color.cream',
+            WCAG_CONTRAST.AA,
+          ),
+          tangerine: contrastColor(
+            '$light.color.tangerine',
+            '$.color.cream',
+            WCAG_CONTRAST.AA,
+          ),
+          plum: colorMix('$.color.cream', '$.color.magenta', 0.25),
+          'hero-from': colorMix('$.color.cream', '$.color.plum', 0.6),
+          'hero-to': colorMix('$.color.plum', '$.color.magenta', 0.35),
+          'on-dark': '$.color.ink',
+          'on-bright': '$.color.cream',
         },
       }),
     }),

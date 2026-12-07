@@ -77,13 +77,13 @@ A `$` reference resolves to the target's computed value (not its rule), evaluate
 - `inherit(target, children)` - inherits a base object and deep-merges child overrides.
 - `scale(anchor, step, steps)` - generates a linear scale array (count) or object (named step keys).
 - `ratio(anchor, factor, steps)` - generates a geometric scale array (count) or object (named step keys).
-- `color(anchor, format)` - converts a color string or color object to `oklch` (default), `hex`, `rgb`, or `rgba`.
-- `surface(primary, mode, format)` - derives a light or dark surface color from a primary anchor.
-- `content(primary, mode, format)` - derives a light or dark content color from a primary anchor.
-- `mix(from, to, amount, format)` - mixes two colors in OKLab by a ratio between `0` and `1`.
-- `contrast(background, first, second)` - picks whichever candidate has higher contrast against `background`.
-- `subtle(primary, surface, content, amount, format)` - shifts `primary` lightly toward `surface` along the `surface`-`content` lightness span.
-- `strong(primary, surface, content, amount, format)` - shifts `primary` lightly toward `content` along the `surface`-`content` lightness span.
+- `color(anchor, format)` - converts a color value to `oklch` (default), `hex`, `rgb`, or `rgba`.
+- `surface(theme, format, tint)` - derives a `light` (default) or `dark` surface color in `hex` (default), `oklch`, `rgb`, or `rgba`, with an optional `tint` color.
+- `content(theme, format, tint)` - derives a `light` (default) or `dark` content color in `hex` (default), `oklch`, `rgb`, or `rgba`, with an optional `tint` color.
+- `colorMix(first, second, amount, format)` - mixes two colors in OKLCH by `amount` (`0` to `1`, default `0.5`) and outputs `hex` (default), `oklch`, `rgb`, or `rgba`.
+- `contrastColor(color, against, targetDeltaL, format)` - adjusts `color` lightness in OKLCH to meet `targetDeltaL` contrast against `against` (e.g. `WCAG_CONTRAST.AA` = `0.5`).
+- `rotateHue(color, deg, format)` - rotates a color's OKLCH hue by `deg` degrees and fits chroma to the sRGB gamut.
+- `harmony(color, type, names, format)` - generates a `monochromatic`, `complementary`, `analogous`, `triadic`, or `tetradic` palette object keyed by `names` (or indices).
 
 **Custom Relationships**
 

@@ -10,7 +10,9 @@ import {
 } from 'vue';
 import {
   COLOR_HARMONY,
+  Color,
   type ColorHarmony,
+  type ColorValue,
   colorMix,
   contrastRatio,
   createStyle,
@@ -115,12 +117,11 @@ const contrastPairs = [
 type ColorKey = keyof typeof colors;
 
 function previewContrast(fgKey: ColorKey, bgKey: ColorKey) {
-  const parseL = (color: string) => {
-    const match = /^oklch\(\s*([0-9.]+)/i.exec(resolveColor(color, 'oklch'));
-    return match ? Number(match[1]) : 0;
-  };
+  const lightness = (value: ColorValue) => Color.from(value)?.l ?? 0;
   const deltaL = Number(
-    contrastRatio(parseL(colors[fgKey]), parseL(colors[bgKey])).toFixed(2),
+    contrastRatio(lightness(colors[fgKey]), lightness(colors[bgKey])).toFixed(
+      2,
+    ),
   );
   const rank =
     deltaL >= WCAG_CONTRAST.AAA
@@ -351,27 +352,27 @@ const codeSnippet = computed(() => {
 
     const isActive = colorMode.value === mode;
     const surfaceLine =
-      isActive && colors.surface !== autoSurface
+      isActive && String(colors.surface) !== String(autoSurface)
         ? `'${colors.surface}'`
         : `surface('${mode}'${tintArg})`;
     const contentLine =
-      isActive && colors.content !== autoContent
+      isActive && String(colors.content) !== String(autoContent)
         ? `'${colors.content}'`
         : `content('${mode}'${tintArg})`;
     const primaryLine =
-      isActive && colors.primary !== autoPrimary
+      isActive && String(colors.primary) !== String(autoPrimary)
         ? `'${colors.primary}'`
         : `contrastColor(selectedColor, '$.color.surface', ${contrastTargetDeltaL})`;
     const panelLine =
-      isActive && colors.panel !== autoPanel
+      isActive && String(colors.panel) !== String(autoPanel)
         ? `'${colors.panel}'`
         : `colorMix('$.color.surface', '$.color.content', ${mixAmounts.panel})`;
     const mutedLine =
-      isActive && colors.muted !== autoMuted
+      isActive && String(colors.muted) !== String(autoMuted)
         ? `'${colors.muted}'`
         : `colorMix('$.color.surface', '$.color.content', ${mixAmounts.muted})`;
     const borderLine =
-      isActive && colors.border !== autoBorder
+      isActive && String(colors.border) !== String(autoBorder)
         ? `'${colors.border}'`
         : `colorMix('$.color.surface', '$.color.content', ${mixAmounts.border})`;
 

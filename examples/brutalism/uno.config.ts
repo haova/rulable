@@ -1,18 +1,35 @@
 import { defineConfig } from 'unocss';
-import { inherit, presetHaoVA, ratio } from '../../src/index';
+import {
+  WCAG_CONTRAST,
+  colorMix,
+  content,
+  contrastColor,
+  inherit,
+  presetHaoVA,
+  ratio,
+  surface,
+} from '../../src/index';
 
 export default defineConfig({
   presets: [
     presetHaoVA({
       light: {
         color: {
-          bg: '#f2f2ee',
-          surface: '#e5e5df',
-          ink: '#080808',
-          muted: '#4a4a45',
-          border: '#080808',
+          bg: surface('light', 'hex', '#f2f2ee'),
+          surface: colorMix('$.color.bg', '$.color.ink', 0.08),
+          ink: content('light', 'hex', '#f2f2ee'),
+          muted: contrastColor(
+            colorMix('$.color.bg', '$.color.ink', 0.65),
+            '$.color.bg',
+            WCAG_CONTRAST.AA,
+          ),
+          border: '$.color.ink',
           accent: '#e02400',
-          'on-accent': '#ffffff',
+          'on-accent': contrastColor(
+            content('dark'),
+            '$.color.accent',
+            WCAG_CONTRAST.AA_LARGE,
+          ),
           'on-ink': '$.color.bg',
         },
         spacing: ratio('0.5rem', 1.5, ['xs', 'sm', 'md', 'lg', 'xl']),
@@ -35,13 +52,25 @@ export default defineConfig({
       },
       dark: inherit('$light', {
         color: {
-          bg: '#0a0a0a',
-          surface: '#161616',
-          ink: '#f5f5f0',
-          muted: '#9e9e96',
-          border: '#f5f5f0',
-          accent: '#ff4d24',
-          'on-accent': '#0a0a0a',
+          bg: surface('dark'),
+          surface: colorMix('$.color.bg', '$.color.ink', 0.06),
+          ink: content('dark', 'hex', '#f5f5f0'),
+          muted: contrastColor(
+            colorMix('$.color.bg', '$.color.ink', 0.6),
+            '$.color.bg',
+            WCAG_CONTRAST.AA,
+          ),
+          border: '$.color.ink',
+          accent: contrastColor(
+            '#ff4d24',
+            '$.color.bg',
+            WCAG_CONTRAST.AA_LARGE,
+          ),
+          'on-accent': contrastColor(
+            content('light'),
+            '$.color.accent',
+            WCAG_CONTRAST.AA,
+          ),
           'on-ink': '$.color.bg',
         },
       }),

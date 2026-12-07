@@ -1,14 +1,28 @@
 import { defineConfig } from 'unocss';
-import { inherit, presetHaoVA, ratio, scale } from '../../src/index';
+import {
+  WCAG_CONTRAST,
+  colorMix,
+  content,
+  contrastColor,
+  inherit,
+  presetHaoVA,
+  ratio,
+  scale,
+  surface,
+} from '../../src/index';
 
 export default defineConfig({
   presets: [
     presetHaoVA({
       light: {
         color: {
-          bg: '#fbfbfa',
-          fg: '#1a1a19',
-          muted: '#73736e',
+          bg: surface('light', 'hex', '#fbfbfa'),
+          fg: content('light', 'hex', '#fbfbfa'),
+          muted: contrastColor(
+            colorMix('$.color.bg', '$.color.fg', 0.5),
+            '$.color.bg',
+            WCAG_CONTRAST.AA_LARGE,
+          ),
           rule: 'transparent',
         },
         spacing: ratio('0.75rem', 2, ['sm', 'md', 'lg', 'xl']),
@@ -35,10 +49,14 @@ export default defineConfig({
       },
       dark: inherit('$light', {
         color: {
-          bg: '#121211',
-          fg: '#dcdcd6',
-          muted: '#888881',
-          rule: '#242421',
+          bg: surface('dark', 'hex', '#f5f5f0'),
+          fg: colorMix('$.color.bg', content('dark', 'hex', '#f5f5f0'), 0.85),
+          muted: contrastColor(
+            colorMix('$.color.bg', '$.color.fg', 0.5),
+            '$.color.bg',
+            WCAG_CONTRAST.AA_LARGE,
+          ),
+          rule: colorMix('$.color.bg', '$.color.fg', 0.12),
         },
         spacing: ratio('0.9375rem', 2, ['sm', 'md', 'lg', 'xl']),
         type: {
