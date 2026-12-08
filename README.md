@@ -73,7 +73,6 @@ A `$` reference resolves to the target's computed value (not its rule), evaluate
 **Built-in Relationships**
 
 - `direct(value)` - uses a literal value directly without transformation.
-- `ref(target)` - resolves to the value of another `$` reference target.
 - `inherit(target, children)` - inherits a base object and deep-merges child overrides.
 - `scale(anchor, step, steps)` - generates a linear scale array (count) or object (named step keys).
 - `ratio(anchor, factor, steps)` - generates a geometric scale array (count) or object (named step keys).

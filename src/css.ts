@@ -1,19 +1,17 @@
-import { isPlainObject } from './utils';
+import { isArray, isPlainObject } from './utils';
 
 export function flattenVars(
-  source: Record<string, unknown>,
+  source: Record<string, unknown> | unknown[],
   prefix: string[] = [],
   out: Record<string, string> = {},
 ): Record<string, string> {
   for (const [key, value] of Object.entries(source)) {
     const next = [...prefix, key];
 
-    if (isPlainObject(value)) {
+    if (isPlainObject(value) || isArray(value)) {
       flattenVars(value, next, out);
     } else if (value !== undefined && value !== null) {
-      out[`--${next.join('-')}`] = Array.isArray(value)
-        ? value.join(', ')
-        : String(value);
+      out[`--${next.join('-')}`] = String(value);
     }
   }
 

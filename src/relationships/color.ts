@@ -162,9 +162,9 @@ export class Color {
     );
   }
 
-  fitChroma(format: ColorFormat = this.format): Color {
+  fitChroma(): Color {
     if (this.c <= 0 || this.isInSrgbGamut()) {
-      return format === this.format ? this : this.withFormat(format);
+      return this;
     }
 
     let lo = 0;
@@ -178,10 +178,10 @@ export class Color {
       }
     }
 
-    return new Color(this.l, lo, this.h, this.alpha, format);
+    return new Color(this.l, lo, this.h, this.alpha, this.format);
   }
 
-  mix(other: Color, amount = 0.5, format: ColorFormat = this.format): Color {
+  mix(other: Color, amount = 0.5): Color {
     const t = Number.isFinite(amount) ? clamp01(amount) : 0.5;
     let h: number;
 
@@ -201,15 +201,11 @@ export class Color {
       this.c + (other.c - this.c) * t,
       h,
       this.alpha + (other.alpha - this.alpha) * t,
-      format,
+      this.format,
     );
   }
 
-  contrast(
-    against: Color,
-    targetDeltaL: number,
-    format: ColorFormat = this.format,
-  ): Color {
+  contrast(against: Color, targetDeltaL: number): Color {
     const delta = Number.isFinite(targetDeltaL) ? Math.abs(targetDeltaL) : 0;
     const l =
       Math.abs(this.l - against.l) >= delta
@@ -218,32 +214,39 @@ export class Color {
           ? Math.min(1, against.l + delta)
           : Math.max(0, against.l - delta);
 
-    return new Color(l, this.c, this.h, this.alpha, format).fitChroma();
+    return new Color(l, this.c, this.h, this.alpha, this.format).fitChroma();
   }
 
-  rotateHue(deg: number, format: ColorFormat = this.format): Color {
+  rotateHue(deg: number): Color {
     const shift = Number.isFinite(deg) ? deg : 0;
     return new Color(
       this.l,
       this.c,
       this.h + shift,
       this.alpha,
-      format,
+      this.format,
     ).fitChroma();
   }
 
-  shiftLightness(deltaL: number, format: ColorFormat = this.format): Color {
+  shiftLightness(deltaL: number): Color {
     return new Color(
       clamp01(this.l + deltaL),
       this.c,
       this.h,
       this.alpha,
-      format,
+      this.format,
     ).fitChroma();
   }
 
+  opacity(alpha: number): Color {
+    const nextAlpha = Number.isFinite(alpha) ? clamp01(alpha) : this.alpha;
+    return new Color(this.l, this.c, this.h, nextAlpha, this.format);
+  }
+
   withFormat(format: ColorFormat): Color {
-    return new Color(this.l, this.c, this.h, this.alpha, format);
+    const safeFormat = VALID_FORMATS.has(format) ? format : 'oklch';
+    if (safeFormat === this.format) return this;
+    return new Color(this.l, this.c, this.h, this.alpha, safeFormat);
   }
 
   toString(format: ColorFormat = this.format): string {
@@ -371,7 +374,7 @@ export function resolveColorMix(
     return t >= 0.5 && end ? second : first;
   }
 
-  return start.mix(end, t, format);
+  return start.mix(end, t).withFormat(format);
 }
 
 export function colorMix(
@@ -397,7 +400,7 @@ export function resolveContrastColor(
 
   if (!fg || !bg) return color;
 
-  return fg.contrast(bg, targetDeltaL, format);
+  return fg.contrast(bg, targetDeltaL).withFormat(format);
 }
 
 export function contrastColor(
@@ -420,7 +423,7 @@ export function resolveRotateHue(
   const fg = Color.from(color);
   if (!fg) return color;
 
-  return fg.rotateHue(deg, format);
+  return fg.rotateHue(deg).withFormat(format);
 }
 
 export function rotateHue(
@@ -431,6 +434,28 @@ export function rotateHue(
   return {
     args: [color, deg, format],
     resolve: resolveRotateHue,
+  };
+}
+
+export function resolveOpacity(
+  color: ColorValue,
+  alpha: number,
+  format: ColorFormat = 'hex',
+): ColorValue {
+  const fg = Color.from(color);
+  if (!fg) return color;
+
+  return fg.opacity(alpha).withFormat(format);
+}
+
+export function opacity(
+  color: ColorValue | Ref,
+  alpha: number | Ref,
+  format: ColorFormat | Ref = 'hex',
+): Relationship<ColorValue, [ColorValue, number, ColorFormat]> {
+  return {
+    args: [color, alpha, format],
+    resolve: resolveOpacity,
   };
 }
 
@@ -459,7 +484,7 @@ export function resolveHarmony(
     return Object.fromEntries(
       shifts.map((deltaL, index) => [
         names?.[index] ?? String(index),
-        fg.shiftLightness(deltaL, format),
+        fg.shiftLightness(deltaL).withFormat(format),
       ]),
     );
   }
@@ -468,7 +493,7 @@ export function resolveHarmony(
   return Object.fromEntries(
     angles.map((deg, index) => [
       names?.[index] ?? String(index),
-      fg.rotateHue(deg, format),
+      fg.rotateHue(deg).withFormat(format),
     ]),
   );
 }

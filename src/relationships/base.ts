@@ -26,10 +26,6 @@ export function direct<T>(value: T): Relationship<T, [T]> {
   return { args: [value], resolve: identity };
 }
 
-export function ref<T = unknown>(target: Ref): Relationship<T, [T]> {
-  return { args: [target], resolve: identity };
-}
-
 export function inherit<
   T extends Record<string, unknown> = Record<string, unknown>,
 >(

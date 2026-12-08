@@ -8,6 +8,7 @@ import {
   contrastColor,
   harmony,
   inherit,
+  opacity,
   resolve,
   rotateHue,
   surface,
@@ -107,5 +108,28 @@ describe('color relationship', () => {
     expect(css).toContain('--fg: #121212;');
     expect(css).toContain(`--mixed: ${result.light.mixed};`);
     expect(css).toContain(`--triad-a: ${result.light.triad.a};`);
+  });
+
+  it('resolves opacity with hex, rgb, rgba, oklch formats and $ references', () => {
+    const result = resolve({
+      light: {
+        base: '#336699',
+        alpha: 0.5,
+        hex: opacity('$.base', '$.alpha'),
+        rgb: opacity('$.base', 0.25, 'rgb'),
+        rgba: opacity('$.base', 0.5, 'rgba'),
+        oklch: opacity('$.base', 0.4, 'oklch'),
+        clamped: opacity('$.base', 2, 'hex'),
+        passthrough: opacity('transparent', 0.5),
+      },
+    }) as { light: Record<string, unknown> };
+
+    expect(result.light.hex).toBeInstanceOf(Color);
+    expect(String(result.light.hex)).toBe('#33669980');
+    expect(String(result.light.rgb)).toBe('rgb(51 102 153 / 0.25)');
+    expect(String(result.light.rgba)).toBe('rgba(51, 102, 153, 0.5)');
+    expect(String(result.light.oklch)).toMatch(/^oklch\(.+ \/ 0\.4\)$/);
+    expect(String(result.light.clamped)).toBe('#336699');
+    expect(result.light.passthrough).toBe('transparent');
   });
 });

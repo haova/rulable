@@ -46,7 +46,7 @@ describe('toCSS', () => {
           accent: '$.color.surface',
         },
         typography: {
-          family: ['Inter', 'sans-serif'],
+          scale: ['1rem', '1.25rem'],
         },
       },
       dark: {
@@ -66,7 +66,8 @@ describe('toCSS', () => {
         ':root {',
         '  --color-surface: #ffffff;',
         '  --color-accent: #ffffff;',
-        '  --typography-family: Inter, sans-serif;',
+        '  --typography-scale-0: 1rem;',
+        '  --typography-scale-1: 1.25rem;',
         '}',
         '',
         '@media (prefers-color-scheme: dark) {',
@@ -78,7 +79,8 @@ describe('toCSS', () => {
         ":root[data-theme='light'] {",
         '  --color-surface: #ffffff;',
         '  --color-accent: #ffffff;',
-        '  --typography-family: Inter, sans-serif;',
+        '  --typography-scale-0: 1rem;',
+        '  --typography-scale-1: 1.25rem;',
         '}',
         '',
         ":root[data-theme='dark'] {",
