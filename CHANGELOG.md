@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- Added `shadow` rule with 2.5D polar lighting (`angle`, `altitude`, `diffusion`), `inset`, and `spread` support.
+- Added `snap` option (`string[]`) to `rulable` and `presetRulable` for unit step rounding.
+- Added `dimension` rule and `Dimension` class for shared unit parsing, snapping, and formatting across rules (`scale`, `ratio`, `shadow`).
+- Updated `presetRulable` to call `rulable()` directly and updated `maximalism` example to use `shadow` and `snap: ['1px', '0.125rem']`.
+
 ## 1.1.0
 
 - Added standalone pure-CSS adapter `rulable(tokens, options?)` (`reset`, `defaultTheme`) without UnoCSS.

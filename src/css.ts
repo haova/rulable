@@ -1,18 +1,53 @@
 import { createStyle } from './core';
+import { Dimension } from './rules/dimension';
 import { isArray, isPlainObject } from './utils';
+
+export type SnapSteps = Map<string, number>;
+
+export function parseSnap(snap?: readonly string[]): SnapSteps {
+  const steps = new Map<string, number>();
+  if (!snap) return steps;
+
+  for (const item of snap) {
+    const dim = Dimension.from(item);
+    if (!dim.unit || dim.value <= 0) {
+      throw new Error(`Invalid snap step: "${item}"`);
+    }
+    steps.set(dim.unit.toLowerCase(), dim.value);
+  }
+
+  return steps;
+}
+
+function applySnap(value: string, steps: SnapSteps): string {
+  if (steps.size === 0 || value.startsWith('url(')) {
+    return value;
+  }
+
+  return value.replace(
+    /(?<![\w.-])(-?\d+(?:\.\d+)?)([a-z%]+)(?![\w-])/gi,
+    (full, numStr: string, unit: string) => {
+      const step = steps.get(unit.toLowerCase());
+      if (step === undefined) return full;
+
+      return new Dimension(Number(numStr), unit).snap(step).toString(6, true);
+    },
+  );
+}
 
 export function flattenVars(
   source: Record<string, unknown> | unknown[],
   prefix: string[] = [],
   out: Record<string, string> = {},
+  snapSteps: SnapSteps = new Map(),
 ): Record<string, string> {
   for (const [key, value] of Object.entries(source)) {
     const next = [...prefix, key];
 
     if (isPlainObject(value) || isArray(value)) {
-      flattenVars(value, next, out);
+      flattenVars(value, next, out, snapSteps);
     } else if (value !== undefined && value !== null) {
-      out[`--${next.join('-')}`] = String(value);
+      out[`--${next.join('-')}`] = applySnap(String(value), snapSteps);
     }
   }
 
@@ -45,12 +80,14 @@ export function resetCSS(): string {
 export function toCSS(
   resolved: Record<string, unknown>,
   defaultTheme = 'light',
+  snap?: readonly string[],
 ): string {
+  const snapSteps = parseSnap(snap);
   const themeVars: [string, Record<string, string>][] = [];
 
   for (const [theme, tokens] of Object.entries(resolved)) {
     if (!isPlainObject(tokens)) continue;
-    const vars = flattenVars(tokens);
+    const vars = flattenVars(tokens, [], {}, snapSteps);
     if (Object.keys(vars).length > 0) {
       themeVars.push([theme, vars]);
     }
@@ -80,15 +117,16 @@ export function toCSS(
 export interface RulableOptions {
   reset?: boolean;
   defaultTheme?: string;
+  snap?: readonly string[];
 }
 
 export function formatCSS(
   resolved: Record<string, unknown>,
   options: RulableOptions = {},
 ): string {
-  const { reset = true, defaultTheme = 'light' } = options;
+  const { reset = true, defaultTheme = 'light', snap } = options;
 
-  return [reset ? resetCSS() : '', toCSS(resolved, defaultTheme)]
+  return [reset ? resetCSS() : '', toCSS(resolved, defaultTheme, snap)]
     .filter(Boolean)
     .join('\n\n');
 }

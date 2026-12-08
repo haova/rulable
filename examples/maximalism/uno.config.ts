@@ -1,5 +1,6 @@
 import { defineConfig } from 'unocss';
 import {
+  type LightSource,
   WCAG_CONTRAST,
   colorMix,
   content,
@@ -8,9 +9,29 @@ import {
   presetRulable,
   ratio,
   rotateHue,
+  shadow,
   surface,
   svgText,
 } from '../../src/index';
+
+const LIGHT: LightSource = {
+  angle: 'top-left',
+  altitude: 0,
+  diffusion: 0,
+};
+
+function createShadows() {
+  return {
+    sm: shadow('4px', '$.color.ink', LIGHT),
+    md: shadow('6px', '$.color.ink', LIGHT),
+    lg: shadow('8px', '$.color.ink', LIGHT),
+    plum: shadow('8px', '$.color.plum', LIGHT),
+    butter: shadow('8px', '$.color.butter', LIGHT),
+    cobalt: shadow('8px', '$.color.cobalt', LIGHT),
+    magenta: shadow('10px', '$.color.magenta', LIGHT),
+    emerald: shadow('10px', '$.color.emerald', LIGHT),
+  };
+}
 
 export default defineConfig({
   presets: [
@@ -52,6 +73,7 @@ export default defineConfig({
           tablet: '44rem',
           desktop: '64rem',
         },
+        shadow: createShadows(),
         logo: svgText('SuperFLORA', '$.color.magenta', {
           strokeWidth: 1.15,
           bulge: 1.15,
@@ -112,7 +134,8 @@ export default defineConfig({
           'on-dark': '$.color.ink',
           'on-bright': '$.color.cream',
         },
+        shadow: createShadows(),
       }),
-    }),
+    }, { snap: ['1px', '0.125rem'] }),
   ],
 });

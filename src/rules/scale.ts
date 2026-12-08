@@ -1,14 +1,10 @@
 import type { Ref, Rule } from '../types';
+import { Dimension } from './dimension';
 
 function resolveScaleAt(base: number | string, delta: number, index: number) {
-  const match =
-    typeof base === 'string'
-      ? /^(-?\d+(?:\.\d+)?)([a-z%]*)$/i.exec(base.trim())
-      : null;
-  const start = match ? Number(match[1]) : Number(base);
-  const unit = match ? match[2] : '';
-  const value = Number((start + index * delta).toFixed(6));
-  return unit ? `${value}${unit}` : value;
+  return Dimension.from(base)
+    .add(index * delta)
+    .toValue();
 }
 
 export function resolveScale(
@@ -53,14 +49,9 @@ export function scale(
 }
 
 function resolveRatioAt(base: number | string, factor: number, index: number) {
-  const match =
-    typeof base === 'string'
-      ? /^(-?\d+(?:\.\d+)?)([a-z%]*)$/i.exec(base.trim())
-      : null;
-  const start = match ? Number(match[1]) : Number(base);
-  const unit = match ? match[2] : '';
-  const value = Number((start * factor ** index).toFixed(6));
-  return unit ? `${value}${unit}` : value;
+  return Dimension.from(base)
+    .scale(factor ** index)
+    .toValue();
 }
 
 export function resolveRatio(

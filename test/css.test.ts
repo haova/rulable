@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resetCSS, toCSS } from '../src/css';
-import { rulable } from '../src/index';
+import { ratio, rulable, shadow } from '../src/index';
 import { resolve } from '../src/resolve';
 
 describe('resetCSS', () => {
@@ -166,5 +166,46 @@ describe('rulable', () => {
         '}',
       ].join('\n'),
     );
+  });
+
+  it('snaps unit values when snap option is set', () => {
+    const css = rulable(
+      {
+        light: {
+          shadow: {
+            hard: shadow('8px', '#111', {
+              angle: 'top-left',
+              altitude: 0,
+              diffusion: 0,
+            }),
+          },
+          spacing: ratio('0.5rem', 1.3, ['sm', 'md']),
+        },
+      },
+      { reset: false, snap: ['1px', '0.25rem'] },
+    );
+
+    expect(css).toContain('--shadow-hard: 6px 6px 0 #111;');
+    expect(css).toContain('--spacing-sm: 0.5rem;');
+    expect(css).toContain('--spacing-md: 0.75rem;');
+  });
+
+  it('supports single-element snap array like ["0.5px"]', () => {
+    const css = rulable(
+      {
+        light: {
+          shadow: shadow('8px', '#111', {
+            angle: 'top-left',
+            altitude: 0,
+            diffusion: 0,
+          }),
+          hairline: '0.5px',
+        },
+      },
+      { reset: false, snap: ['0.5px'] },
+    );
+
+    expect(css).toContain('--shadow: 5.5px 5.5px 0 #111;');
+    expect(css).toContain('--hairline: 0.5px;');
   });
 });

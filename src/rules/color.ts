@@ -1,4 +1,5 @@
 import type { Ref, Rule } from '../types';
+import { clamp } from '../utils';
 
 export type ColorFormat = 'oklch' | 'hex' | 'rgb' | 'rgba';
 export type ColorTheme = 'light' | 'dark';
@@ -31,7 +32,7 @@ const RGB_PATTERN = new RegExp(
 const HEX_PATTERN = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
 function clamp01(n: number): number {
-  return Math.min(1, Math.max(0, n));
+  return clamp(n, 0, 1);
 }
 
 export type ColorValue = string | Color;

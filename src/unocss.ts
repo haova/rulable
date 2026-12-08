@@ -1,7 +1,12 @@
 // Adapter for UnoCSS
 
 import { createStyle } from './core';
-import { flattenVars, formatCSS, type RulableOptions } from './css';
+import {
+  flattenVars,
+  parseSnap,
+  rulable,
+  type RulableOptions,
+} from './css';
 import { isPlainObject } from './utils';
 
 type CodeString = {
@@ -147,13 +152,16 @@ export function presetRulable(
     defaultTheme = 'light',
     mediaVar = true,
     utilities = true,
+    snap,
   } = options;
+  const css = rulable(tokens, { reset, defaultTheme, snap });
   const resolved = createStyle(tokens);
-  const css = formatCSS(resolved, { reset, defaultTheme });
   const defaultTokens = isPlainObject(resolved[defaultTheme])
     ? resolved[defaultTheme]
     : Object.values(resolved).find(isPlainObject);
-  const mediaVars = defaultTokens ? flattenVars(defaultTokens) : {};
+  const mediaVars = defaultTokens
+    ? flattenVars(defaultTokens, [], {}, parseSnap(snap))
+    : {};
 
   return {
     name: 'rulable',

@@ -10,6 +10,21 @@ export {
   rotateHue,
   surface,
 } from './color';
+export {
+  Dimension,
+  dimension,
+  resolveDimension,
+  type DimensionOptions,
+  type DimensionValue,
+} from './dimension';
+export {
+  resolveShadow,
+  shadow,
+  type LightInput,
+  type LightPreset,
+  type LightSource,
+  type ShadowOptions,
+} from './effect';
 export { list } from './list';
 export { ratio, scale } from './scale';
 export { svg, svgText } from './svg';
