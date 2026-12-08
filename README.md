@@ -14,6 +14,7 @@ _A Configurable Styling Framework_
 - [Rules](#rules)
 - [Utilities](#utilities)
 - [Custom Rules](#custom-rules)
+- [Documentation](#documentation)
 
 ## Examples
 
@@ -152,8 +153,10 @@ A `$` reference resolves to the target's computed value (not its rule), evaluate
 | ---------------------------------- | ---------------------------------------------------------- |
 | `direct(val)`                      | Returns a literal value unchanged.                         |
 | `inherit(target, children)`        | Inherits a base object and deep-merges overrides.          |
+| `dimension(val, unitOrOptions?)`   | Parses/snaps a length or unit value into a `Dimension`.    |
 | `scale(anchor, step, steps)`       | Linear scale (array or named object).                      |
 | `ratio(anchor, factor, steps)`     | Geometric scale (array or named object).                   |
+| `list(anchor, separator?)`         | Joins an array into a separated `List`.                    |
 | `color(anchor, fmt)`               | Converts a color (`oklch`, `hex`, `rgb`, `rgba`).          |
 | `surface(theme, fmt, tint)`        | Derives a `light`/`dark` surface color w. optional `tint`. |
 | `content(theme, fmt, tint)`        | Derives a `light`/`dark` content color w. optional `tint`. |
@@ -161,6 +164,8 @@ A `$` reference resolves to the target's computed value (not its rule), evaluate
 | `contrastColor(c, ag, dL, fmt)`    | Adjusts lightness in OKLCH to meet `dL` contrast.          |
 | `rotateHue(c, deg, fmt)`           | Rotates OKLCH hue by `deg` within sRGB gamut.              |
 | `harmony(c, type, names, fmt)`     | Generates a color harmony palette.                         |
+| `opacity(c, alpha, fmt)`           | Sets alpha (`0`–`1`) on a color.                           |
+| `shadow(elev, color?, light?, opts?)` | Computes a `box-shadow` using 2.5D lighting.            |
 | `svg(content)`                     | Encodes SVG markup as a CSS data URI.                      |
 | `svgText(text, color, seed?, bg?)` | Generates a single-line glyph SVG data URI.                |
 
@@ -194,3 +199,10 @@ function customRule(anchor, param, children) {
   };
 }
 ```
+
+## Documentation
+
+- [Usage Guide](https://github.com/haova/rulable/blob/master/docs/usage.md) - Pure CSS & UnoCSS setup, options (`snap`, `reset`, `defaultTheme`), themes, and custom rules.
+- [Rules Reference](https://github.com/haova/rulable/blob/master/docs/rules.md) - Full reference for all built-in rules (`dimension`, `shadow`, color, scale, list, SVG).
+- [Color Specification](https://github.com/haova/rulable/blob/master/docs/color.md) - OKLCH contrast and surface/content lightness model.
+- [Effect Specification](https://github.com/haova/rulable/blob/master/docs/effect.md) - 2.5D directional lighting model and shadow formulas.

@@ -1,12 +1,7 @@
 // Adapter for UnoCSS
 
 import { createStyle } from './core';
-import {
-  flattenVars,
-  parseSnap,
-  rulable,
-  type RulableOptions,
-} from './css';
+import { flattenVars, parseSnap, rulable, type RulableOptions } from './css';
 import { isPlainObject } from './utils';
 
 type CodeString = {

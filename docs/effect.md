@@ -9,11 +9,11 @@ In 2.5D UX/UI space, lighting does not need that level of complexity. The system
 - **Polar Coordinates (`angle`, `altitude`):** Define the light direction and shadow displacement (`offset`).
 - **Diffusion (`diffusion`):** Represents the light source size, controlling penumbra softness (`blur`).
 
-| Parameter   | Range       | Default | Meaning                                           |
-| ----------- | ----------- | ------- | ------------------------------------------------- |
-| `angle`     | `0°`–`360°` | `105°`  | Light angle (`90°`: top, `135°`: top-left)        |
+| Parameter   | Range       | Default | Meaning                                            |
+| ----------- | ----------- | ------- | -------------------------------------------------- |
+| `angle`     | `0°`–`360°` | `105°`  | Light angle (`90°`: top, `135°`: top-left)         |
 | `altitude`  | `0°`–`90°`  | `45°`   | Light altitude (`90°`: overhead, `0°`: horizontal) |
-| `diffusion` | `0`–`1`     | `0.5`   | Diffusion (`0`: hard, `1`: soft)                  |
+| `diffusion` | `0`–`1`     | `0.5`   | Diffusion (`0`: hard, `1`: soft)                   |
 
 For an element with `elevation`, the shadow is calculated as:
 
