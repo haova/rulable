@@ -12,4 +12,4 @@ export {
 } from './color';
 export { list } from './list';
 export { ratio, scale } from './scale';
-export { svg } from './svg';
+export { svg, svgText } from './svg';

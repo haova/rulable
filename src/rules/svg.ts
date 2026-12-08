@@ -16,7 +16,7 @@ export interface LetterParams {
   letterSpacing: number;
 }
 
-function createRng(seed: number): () => number {
+export function createRng(seed: number): () => number {
   let s = seed | 0;
   return () => {
     s = (s + 0x6d2b79f5) | 0;
@@ -40,7 +40,7 @@ const DEFAULT_PARAMS: LetterParams = {
   letterSpacing: 0,
 };
 
-function hashText(text: string): number {
+export function hashText(text: string): number {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i);
@@ -49,7 +49,9 @@ function hashText(text: string): number {
   return h >>> 0;
 }
 
-function deriveParams(seed: number | Partial<LetterParams>): LetterParams {
+export function deriveParams(
+  seed: number | Partial<LetterParams>,
+): LetterParams {
   if (typeof seed === 'object') {
     return { ...DEFAULT_PARAMS, ...seed };
   }
@@ -148,16 +150,18 @@ function rotatePoint(
   return [cx + rx * cos - ry * sin, cy + rx * sin + ry * cos];
 }
 
-function genLetterPath(
+/**
+ * Transform a glyph skeleton's strokes according to `params` and optional per-glyph jitter offsets.
+ */
+export function transformGlyphStrokes(
   char: string,
   params: LetterParams,
-  offsetX: number,
+  offsetX = 0,
   rawOffsetY = 0,
   angle = 0,
-  bounds?: { minX: number; maxX: number },
-): string {
+): Point[][] {
   const glyph = SKELETONS[char] ?? SKELETONS[char.toUpperCase()];
-  if (!glyph) return '';
+  if (!glyph) return [];
 
   const cx = glyph.width / 2 + offsetX;
   const cy = 5;
@@ -189,16 +193,37 @@ function genLetterPath(
     dy = Math.min(maxDy, Math.max(minDy, dy));
   }
 
+  return dy === 0
+    ? strokesPts
+    : strokesPts.map((pts) => pts.map(([x, y]): Point => [x, y + dy]));
+}
+
+function genLetterPath(
+  char: string,
+  params: LetterParams,
+  offsetX: number,
+  rawOffsetY = 0,
+  angle = 0,
+  bounds?: { minX: number; maxX: number },
+): string {
+  const strokesPts = transformGlyphStrokes(
+    char,
+    params,
+    offsetX,
+    rawOffsetY,
+    angle,
+  );
+  if (strokesPts.length === 0) return '';
+
   return strokesPts
     .map((pts) => {
-      const shifted = dy === 0 ? pts : pts.map(([x, y]): Point => [x, y + dy]);
       if (bounds) {
-        for (const [x] of shifted) {
+        for (const [x] of pts) {
           if (x < bounds.minX) bounds.minX = x;
           if (x > bounds.maxX) bounds.maxX = x;
         }
       }
-      return shifted
+      return pts
         .map(
           ([x, y], i) =>
             `${i === 0 ? 'M' : 'L'}${x.toFixed(2)},${y.toFixed(2)}`,
@@ -208,7 +233,23 @@ function genLetterPath(
     .join(' ');
 }
 
-function resolveSvg(
+function resolveSvg(content: string): string {
+  const trimmed = content.trim();
+  const normalized =
+    /^<svg\b/i.test(trimmed) && !/\bxmlns\s*=/.test(trimmed)
+      ? trimmed.replace(/^<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"')
+      : trimmed;
+  return `url("data:image/svg+xml,${encodeURIComponent(normalized)}")`;
+}
+
+export function svg(content: Ref | string): Rule<string, [string]> {
+  return {
+    args: [content as string],
+    resolve: resolveSvg,
+  };
+}
+
+function resolveSvgText(
   text: string,
   color: string,
   seed: number | Partial<LetterParams> = {},
@@ -236,14 +277,7 @@ function resolveSvg(
       const dx = jitter > 0 ? (jitterRand() - 0.5) * 2 * jitter : 0;
       const dy = jitter > 0 ? (jitterRand() - 0.5) * 4 * jitter : 0;
       const angle = jitter > 0 ? (jitterRand() - 0.5) * 0.6 * jitter : 0;
-      const d = genLetterPath(
-        ch,
-        params,
-        baseX + dx,
-        dy,
-        angle,
-        bounds,
-      );
+      const d = genLetterPath(ch, params, baseX + dx, dy, angle, bounds);
       cursorX += cellW + (index < chars.length - 1 ? params.letterSpacing : 0);
       return d;
     })
@@ -265,12 +299,12 @@ function resolveSvg(
   const bgRect = bg
     ? `<rect x="${vbMinX}" y="0" width="${vbW}" height="${height}" rx="1.5" fill="${bg}"/>`
     : '';
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${bgRect}<path d="${paths}" fill="none" stroke="${color}" stroke-width="${params.strokeWidth.toFixed(2)}" stroke-linecap="${params.cap}" stroke-linejoin="${params.join}"/></svg>`;
+  const markup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${bgRect}<path d="${paths}" fill="none" stroke="${color}" stroke-width="${params.strokeWidth.toFixed(2)}" stroke-linecap="${params.cap}" stroke-linejoin="${params.join}"/></svg>`;
 
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  return resolveSvg(markup);
 }
 
-export function svg(
+export function svgText(
   text: string,
   color: Ref | string,
   seed: number | Partial<LetterParams> = {},
@@ -281,6 +315,6 @@ export function svg(
 > {
   return {
     args: [text, color as string, seed, bg as string | undefined],
-    resolve: resolveSvg,
+    resolve: resolveSvgText,
   };
 }

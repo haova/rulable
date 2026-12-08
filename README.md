@@ -114,20 +114,21 @@ A `$` reference resolves to the target's computed value (not its rule), evaluate
 
 **Built-in Rules**
 
-| Rule                            | Description                                                 |
-| ------------------------------- | ----------------------------------------------------------- |
-| `direct(val)`                   | Returns a literal value unchanged.                          |
-| `inherit(target, children)`     | Inherits a base object and deep-merges overrides.           |
-| `scale(anchor, step, steps)`    | Linear scale (array or named object).                       |
-| `ratio(anchor, factor, steps)`  | Geometric scale (array or named object).                    |
-| `color(anchor, fmt)`            | Converts a color (`oklch`, `hex`, `rgb`, `rgba`).           |
-| `surface(theme, fmt, tint)`     | Derives a `light`/`dark` surface color w. optional `tint`.  |
-| `content(theme, fmt, tint)`     | Derives a `light`/`dark` content color w. optional `tint`.  |
-| `colorMix(c1, c2, amt, fmt)`    | Mixes two colors in OKLCH by `amt` (`0`–`1`).               |
-| `contrastColor(c, ag, dL, fmt)` | Adjusts lightness in OKLCH to meet `dL` contrast.           |
-| `rotateHue(c, deg, fmt)`        | Rotates OKLCH hue by `deg` within sRGB gamut.               |
-| `harmony(c, type, names, fmt)`  | Generates a color harmony palette.                          |
-| `svg(text, color, seed?, bg?)`  | Generates an SVG data URI from single-line glyph skeletons. |
+| Rule                               | Description                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------------- |
+| `direct(val)`                      | Returns a literal value unchanged.                                              |
+| `inherit(target, children)`        | Inherits a base object and deep-merges overrides.                               |
+| `scale(anchor, step, steps)`       | Linear scale (array or named object).                                           |
+| `ratio(anchor, factor, steps)`     | Geometric scale (array or named object).                                        |
+| `color(anchor, fmt)`               | Converts a color (`oklch`, `hex`, `rgb`, `rgba`).                               |
+| `surface(theme, fmt, tint)`        | Derives a `light`/`dark` surface color w. optional `tint`.                      |
+| `content(theme, fmt, tint)`        | Derives a `light`/`dark` content color w. optional `tint`.                      |
+| `colorMix(c1, c2, amt, fmt)`       | Mixes two colors in OKLCH by `amt` (`0`–`1`).                                   |
+| `contrastColor(c, ag, dL, fmt)`    | Adjusts lightness in OKLCH to meet `dL` contrast.                               |
+| `rotateHue(c, deg, fmt)`           | Rotates OKLCH hue by `deg` within sRGB gamut.                                   |
+| `harmony(c, type, names, fmt)`     | Generates a color harmony palette.                                              |
+| `svg(content)`                     | Converts an SVG markup string into a CSS `url("data:image/svg+xml,...")` value. |
+| `svgText(text, color, seed?, bg?)` | Generates an SVG data URI from single-line glyph skeletons.                     |
 
 ## Utilities
 

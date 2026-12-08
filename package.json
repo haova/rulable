@@ -40,7 +40,9 @@
   },
   "homepage": "https://github.com/haova/rulable#readme",
   "devDependencies": {
+    "@types/opentype.js": "^1.3.10",
     "@vitejs/plugin-vue": "^6.1.1",
+    "opentype.js": "^2.0.0",
     "prettier": "3.9.10",
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",

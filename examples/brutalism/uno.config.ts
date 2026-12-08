@@ -8,7 +8,7 @@ import {
   presetRulable,
   ratio,
   surface,
-  svg,
+  svgText,
 } from '../../src/index';
 
 export default defineConfig({
@@ -50,7 +50,7 @@ export default defineConfig({
           tablet: '42rem',
           desktop: '64rem',
         },
-        logo: svg('ARKIV-09', '$.color.ink', {
+        logo: svgText('ARKIV-09', '$.color.ink', {
           strokeWidth: 1.3,
           cap: 'square',
           join: 'miter',
@@ -58,7 +58,7 @@ export default defineConfig({
         }),
       },
       dark: inherit('$light', {
-        logo: svg('ARKIV-09', '$.color.ink', {
+        logo: svgText('ARKIV-09', '$.color.ink', {
           strokeWidth: 1.3,
           cap: 'square',
           join: 'miter',

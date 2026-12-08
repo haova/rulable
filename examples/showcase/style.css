@@ -577,6 +577,12 @@ code {
   background: rgba(128, 128, 128, 0.1);
 }
 
+.svg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 :where(.oklch-picker-trigger) {
   appearance: none;
   background: transparent;

@@ -9,7 +9,7 @@ import {
   ratio,
   scale,
   surface,
-  svg,
+  svgText,
 } from '../../src/index';
 
 export default defineConfig({
@@ -47,7 +47,7 @@ export default defineConfig({
           duration: '320ms',
           ease: 'cubic-bezier(0.22, 1, 0.36, 1)',
         },
-        logo: svg('HaoVA', '$.color.fg', {
+        logo: svgText('HaoVA', '$.color.fg', {
           strokeWidth: 0.75,
           letterSpacing: 0.3,
           cap: 'round',
@@ -55,7 +55,7 @@ export default defineConfig({
         }),
       },
       dark: inherit('$light', {
-        logo: svg('HaoVA', '$.color.fg', {
+        logo: svgText('HaoVA', '$.color.fg', {
           strokeWidth: 0.75,
           letterSpacing: 0.3,
           cap: 'round',

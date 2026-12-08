@@ -22,7 +22,7 @@ import {
   ratio,
   scale,
   surface,
-  svg,
+  svgText,
   WCAG_CONTRAST,
 } from '../../src/index';
 import {
@@ -39,6 +39,7 @@ import {
   resolveSurface,
 } from '../../src/rules/color';
 import OklchColorWheel from './OklchColorWheel.vue';
+import { buildSkeletonFont } from './font';
 
 type Mode = 'light' | 'dark';
 
@@ -322,8 +323,15 @@ const codeSnippet = computed(() => {
     'ratio',
     'scale',
     'surface',
-    'svg',
+    'svgText',
   ].sort();
+
+  const activeFamily = fontApplied.value
+    ? ['RulableCustom', ...typeFamilies.family]
+    : typeFamilies.family;
+  const activeHeading = fontApplied.value
+    ? ['RulableCustom', ...typeFamilies.heading]
+    : typeFamilies.heading;
 
   return `import {
 ${imports.map((name) => `  ${name},`).join('\n')}
@@ -341,8 +349,8 @@ ${formatColorBlock('light')}
     type: {
       caption: '${typeCaption}',
       size: scale('${typeSizeBase}', ${typeSizeStep}, ${list(typeSizeNames)}),
-      family: list(${JSON.stringify(typeFamilies.family)}),
-      heading: list(${JSON.stringify(typeFamilies.heading)}),
+      family: list(${JSON.stringify(activeFamily)}),
+      heading: list(${JSON.stringify(activeHeading)}),
       mono: list(${JSON.stringify(typeFamilies.mono)}),
     },
     radius: ratio('${radiusBase}', ${radiusRatio}, ${list(radiusSizes)}),
@@ -380,7 +388,7 @@ const logoParams = reactive({ ...defaultLogoParams });
 
 const logoSnippet = computed(() => {
   if (logoMode.value === 'seed') {
-    return `svg('${logoText.value}', '$.color.primary', ${logoSeed.value})`;
+    return `svgText('${logoText.value}', '$.color.primary', ${logoSeed.value})`;
   }
   const overrides = Object.fromEntries(
     Object.entries(logoParams).filter(
@@ -389,8 +397,8 @@ const logoSnippet = computed(() => {
     ),
   );
   return Object.keys(overrides).length > 0
-    ? `svg('${logoText.value}', '$.color.primary', ${JSON.stringify(overrides)})`
-    : `svg('${logoText.value}', '$.color.primary')`;
+    ? `svgText('${logoText.value}', '$.color.primary', ${JSON.stringify(overrides)})`
+    : `svgText('${logoText.value}', '$.color.primary')`;
 });
 
 function randomizeLogoParams() {
@@ -422,6 +430,70 @@ function resetLogoParams() {
   Object.assign(logoParams, defaultLogoParams);
 }
 
+function randomizeLogo() {
+  if (logoMode.value === 'seed') {
+    logoSeed.value = Math.floor(Math.random() * 1000);
+  } else {
+    randomizeLogoParams();
+  }
+}
+
+function resetLogo() {
+  if (logoMode.value === 'seed') {
+    logoSeed.value = 42;
+  } else {
+    resetLogoParams();
+  }
+}
+
+const fontApplied = ref(false);
+let activeFontFace: FontFace | null = null;
+
+function currentFontSeed() {
+  return logoMode.value === 'seed' ? logoSeed.value : { ...logoParams };
+}
+
+async function syncAppliedFont() {
+  if (!fontApplied.value) {
+    if (activeFontFace) {
+      document.fonts.delete(activeFontFace);
+      activeFontFace = null;
+    }
+    return;
+  }
+
+  const font = buildSkeletonFont(currentFontSeed(), 'RulableCustom');
+  const nextFace = new FontFace('RulableCustom', font.toArrayBuffer());
+  await nextFace.load();
+  if (!fontApplied.value) return;
+  if (activeFontFace) document.fonts.delete(activeFontFace);
+  document.fonts.add(nextFace);
+  activeFontFace = nextFace;
+}
+
+function toggleApplyFont() {
+  fontApplied.value = !fontApplied.value;
+}
+
+function downloadCustomFont() {
+  const font = buildSkeletonFont(currentFontSeed(), 'RulableCustom');
+  const blob = new Blob([font.toArrayBuffer()], { type: 'font/otf' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'rulable-custom.otf';
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+watch(
+  [fontApplied, logoMode, logoSeed, logoParams],
+  () => {
+    void syncAppliedFont();
+  },
+  { deep: true },
+);
+
 function onLogoWidthInput(event: Event) {
   const val = Number((event.target as HTMLInputElement).value);
   logoParams.width = val < 6 ? undefined : val;
@@ -444,7 +516,7 @@ const resolvedTheme = computed(() => {
     'ratio',
     'scale',
     'surface',
-    'svg',
+    'svgText',
     `"use strict";\n${body.replace(/presetRulable\(/, 'return presetRulable(')}`,
   );
   return exec(
@@ -459,7 +531,7 @@ const resolvedTheme = computed(() => {
     ratio,
     scale,
     surface,
-    svg,
+    svgText,
   );
 });
 
@@ -631,7 +703,7 @@ watchEffect(() => {
           align-items: baseline;
         "
       >
-        <h2>SVG</h2>
+        <h2>SVG Text</h2>
         <code>--asset-logo</code>
       </header>
       <div class="svg-playground">
@@ -653,13 +725,6 @@ watchEffect(() => {
               Seed ({{ logoSeed }})
               <input v-model.number="logoSeed" type="number" />
             </label>
-            <button
-              type="button"
-              @click="logoSeed = Math.floor(Math.random() * 1000)"
-            >
-              Randomize
-            </button>
-            <button type="button" @click="logoSeed = 42">Reset</button>
           </template>
           <template v-else>
             <label
@@ -769,11 +834,34 @@ watchEffect(() => {
                 <option value="bevel">bevel</option>
               </select>
             </label>
-            <button type="button" @click="randomizeLogoParams">
-              Randomize
-            </button>
-            <button type="button" @click="resetLogoParams">Reset</button>
           </template>
+        </div>
+        <div class="svg-actions" role="group" aria-label="SVG actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            @click="randomizeLogo"
+          >
+            Randomize
+          </button>
+          <button type="button" class="btn btn-secondary" @click="resetLogo">
+            Reset
+          </button>
+          <button
+            type="button"
+            :aria-pressed="fontApplied"
+            :class="['btn', fontApplied ? 'btn-primary' : 'btn-secondary']"
+            @click="toggleApplyFont"
+          >
+            {{ fontApplied ? 'Applied Font' : 'Apply Font' }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            @click="downloadCustomFont"
+          >
+            Download Font
+          </button>
         </div>
       </div>
     </section>

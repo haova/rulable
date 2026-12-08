@@ -9,7 +9,7 @@ import {
   ratio,
   rotateHue,
   surface,
-  svg,
+  svgText,
 } from '../../src/index';
 
 export default defineConfig({
@@ -52,7 +52,7 @@ export default defineConfig({
           tablet: '44rem',
           desktop: '64rem',
         },
-        logo: svg('SuperFLORA', '$.color.magenta', {
+        logo: svgText('SuperFLORA', '$.color.magenta', {
           strokeWidth: 1.15,
           bulge: 1.15,
           skew: -0.08,
@@ -63,7 +63,7 @@ export default defineConfig({
         }),
       },
       dark: inherit('$light', {
-        logo: svg('SuperFLORA', '$.color.magenta', {
+        logo: svgText('SuperFLORA', '$.color.magenta', {
           strokeWidth: 1.15,
           bulge: 1.15,
           skew: -0.08,
