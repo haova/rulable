@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resetCSS, toCSS } from '../src/css';
+import { rulable } from '../src/index';
 import { resolve } from '../src/resolve';
 
 describe('resetCSS', () => {
@@ -114,6 +115,54 @@ describe('toCSS', () => {
         '',
         ":root[data-theme='brand'] {",
         '  --spacing-base: 4px;',
+        '}',
+      ].join('\n'),
+    );
+  });
+});
+
+describe('rulable', () => {
+  it('emits resetCSS and resolved theme variables without UnoCSS', () => {
+    const css = rulable({
+      light: {
+        color: {
+          surface: '#ffffff',
+          accent: '$.color.surface',
+        },
+      },
+      dark: {
+        color: {
+          surface: '#111111',
+        },
+      },
+    });
+
+    expect(css).toContain(resetCSS());
+    expect(css).toContain('--color-surface: #ffffff;');
+    expect(css).toContain('--color-accent: #ffffff;');
+    expect(css).toContain('@media (prefers-color-scheme: dark)');
+    expect(css).toContain(":root[data-theme='dark']");
+  });
+
+  it('supports reset: false and custom defaultTheme', () => {
+    const css = rulable(
+      {
+        brand: {
+          color: { primary: '#0f766e' },
+        },
+      },
+      { reset: false, defaultTheme: 'brand' },
+    );
+
+    expect(css).not.toContain('box-sizing: border-box');
+    expect(css).toBe(
+      [
+        ':root {',
+        '  --color-primary: #0f766e;',
+        '}',
+        '',
+        ":root[data-theme='brand'] {",
+        '  --color-primary: #0f766e;',
         '}',
       ].join('\n'),
     );

@@ -465,7 +465,7 @@ code {
   color: inherit;
 }
 
-@media (min-width: var(--breakpoint-mobile)) {
+@media (min-width: 40rem) {
   .swatch-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -487,7 +487,7 @@ code {
   }
 }
 
-@media (min-width: var(--breakpoint-tablet)) {
+@media (min-width: 50rem) {
   .bp-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -497,13 +497,13 @@ code {
   }
 }
 
-@media (min-width: var(--breakpoint-desktop)) {
+@media (min-width: 62.5rem) {
   .bp-desktop {
     border-color: var(--color-primary);
   }
 }
 
-@media (min-width: var(--breakpoint-wide)) {
+@media (min-width: 78.125rem) {
   .bp-wide {
     border-color: var(--color-primary);
   }

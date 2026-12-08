@@ -2,12 +2,13 @@
 
 ## 1.1.0
 
+- Added standalone pure-CSS adapter `rulable(tokens, options?)` (`reset`, `defaultTheme`) without UnoCSS.
 - Added `options` to `presetRulable(tokens, options?)` (`reset`, `defaultTheme`, `mediaVar`, `utilities`).
 - Added `bg-*`, `text-*`, `border-*`, `outline-*`, `css-[...]`, and `<breakpoint>:*` utilities.
 - Added `svg()` rule for parameterized single-line SVG logos (`A–Z`, `a–z`, `0–9`, common symbols) and `scripts/extract-skeletons.mjs`.
 - Renamed `Relationship` to `Rule` and narrowed public exports in `src/index.ts` and `src/rules/index.ts`.
-- Replaced color inputs in the showcase with an OKLCH color wheel popup and added the SVG playground.
-- Updated docs, tests, showcase, and theme examples (`minimalism`, `brutalism`, `maximalism`).
+- Replaced color inputs in the showcase with an OKLCH color wheel popup, added the SVG playground, and switched the showcase to `rulable()`.
+- Updated docs, tests, and theme examples (`minimalism`, `brutalism`, `maximalism`).
 
 ## 1.0.0
 

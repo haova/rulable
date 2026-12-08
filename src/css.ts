@@ -1,3 +1,4 @@
+import { createStyle } from './core';
 import { isArray, isPlainObject } from './utils';
 
 export function flattenVars(
@@ -74,4 +75,27 @@ export function toCSS(
   }
 
   return blocks.join('\n\n');
+}
+
+export interface RulableOptions {
+  reset?: boolean;
+  defaultTheme?: string;
+}
+
+export function formatCSS(
+  resolved: Record<string, unknown>,
+  options: RulableOptions = {},
+): string {
+  const { reset = true, defaultTheme = 'light' } = options;
+
+  return [reset ? resetCSS() : '', toCSS(resolved, defaultTheme)]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+export function rulable(
+  tokens: Record<string, unknown> = {},
+  options: RulableOptions = {},
+): string {
+  return formatCSS(createStyle(tokens), options);
 }

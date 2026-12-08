@@ -1,7 +1,7 @@
 // Adapter for UnoCSS
 
 import { createStyle } from './core';
-import { flattenVars, resetCSS, toCSS } from './css';
+import { flattenVars, formatCSS, type RulableOptions } from './css';
 import { isPlainObject } from './utils';
 
 type CodeString = {
@@ -38,9 +38,7 @@ function createMediaVarTransformer(mediaVars: Record<string, string>) {
   };
 }
 
-export interface PresetRulableOptions {
-  reset?: boolean;
-  defaultTheme?: string;
+export interface PresetRulableOptions extends RulableOptions {
   mediaVar?: boolean;
   utilities?: boolean;
 }
@@ -151,9 +149,7 @@ export function presetRulable(
     utilities = true,
   } = options;
   const resolved = createStyle(tokens);
-  const css = [reset ? resetCSS() : '', toCSS(resolved, defaultTheme)]
-    .filter(Boolean)
-    .join('\n\n');
+  const css = formatCSS(resolved, { reset, defaultTheme });
   const defaultTokens = isPlainObject(resolved[defaultTheme])
     ? resolved[defaultTheme]
     : Object.values(resolved).find(isPlainObject);

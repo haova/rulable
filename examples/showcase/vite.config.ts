@@ -1,7 +1,9 @@
 import vue from '@vitejs/plugin-vue';
-import { mergeConfig } from 'vite';
-import { createExampleConfig } from '../vite.config.base.ts';
+import { defineConfig } from 'vite';
 
-export default mergeConfig(createExampleConfig(import.meta.url), {
+export default defineConfig({
+  server: {
+    watch: { usePolling: true, interval: 1000 },
+  },
   plugins: [vue()],
 });
