@@ -8,6 +8,7 @@ import {
   presetRulable,
   ratio,
   surface,
+  svg,
 } from '../../src/index';
 
 export default defineConfig({
@@ -49,8 +50,20 @@ export default defineConfig({
           tablet: '42rem',
           desktop: '64rem',
         },
+        logo: svg('ARKIV-09', '$.color.ink', {
+          strokeWidth: 1.3,
+          cap: 'square',
+          join: 'miter',
+          letterSpacing: 0.5,
+        }),
       },
       dark: inherit('$light', {
+        logo: svg('ARKIV-09', '$.color.ink', {
+          strokeWidth: 1.3,
+          cap: 'square',
+          join: 'miter',
+          letterSpacing: 0.5,
+        }),
         color: {
           bg: surface('dark'),
           surface: colorMix('$.color.bg', '$.color.ink', 0.06),

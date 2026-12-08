@@ -71,23 +71,10 @@ main {
 }
 
 .logo {
-  display: flex;
-  align-items: baseline;
-  gap: 0.25rem;
-  font-size: var(--type-size-xl);
-  line-height: 1;
-}
-
-.logo-serif {
-  font-family: var(--type-serif);
-  font-style: italic;
-  font-weight: 800;
-  color: var(--color-magenta);
-}
-
-.logo-sans {
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  display: inline-block;
+  width: 12rem;
+  height: 2.25rem;
+  background: var(--logo) no-repeat center / contain;
 }
 
 .seal {

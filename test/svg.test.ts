@@ -116,8 +116,8 @@ describe('svg', () => {
       { letterSpacing: 3 },
       undefined,
     );
-    expect(base).toContain('viewBox%3D%220%200%2010.81%2010%22');
-    expect(spaced).toContain('viewBox%3D%220%200%2013.81%2010%22');
+    expect(base).toContain('viewBox%3D%22-0.03%200%2010.86%2010%22');
+    expect(spaced).toContain('viewBox%3D%22-0.03%200%2013.86%2010%22');
   });
 
   it('expands horizontal viewBox bounds for skew while keeping fixed height 10', () => {

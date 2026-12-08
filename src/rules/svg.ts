@@ -221,11 +221,6 @@ function resolveSvg(
   const height = 10;
 
   const jitter = Math.max(0, params.jitter);
-  const needsBounds =
-    jitter > 0 ||
-    params.skew !== 0 ||
-    params.letterSpacing < 0 ||
-    params.bulge > 1;
   const jitterRand = createRng(
     typeof seed === 'number' ? seed ^ 0x9e3779b9 : hashText(text),
   );
@@ -247,7 +242,7 @@ function resolveSvg(
         baseX + dx,
         dy,
         angle,
-        needsBounds ? bounds : undefined,
+        bounds,
       );
       cursorX += cellW + (index < chars.length - 1 ? params.letterSpacing : 0);
       return d;
@@ -257,7 +252,7 @@ function resolveSvg(
 
   const width = Math.max(10, Number(cursorX.toFixed(2)));
   const halfStroke = params.strokeWidth * 0.6;
-  const hasBounds = needsBounds && Number.isFinite(bounds.minX);
+  const hasBounds = Number.isFinite(bounds.minX);
   const vbMinX = hasBounds
     ? Number(Math.min(0, bounds.minX - halfStroke).toFixed(2))
     : 0;

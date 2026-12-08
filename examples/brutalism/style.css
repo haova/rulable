@@ -31,10 +31,10 @@ body {
 }
 
 .brand {
-  font-family: var(--type-display);
-  font-weight: 900;
-  font-size: var(--type-size-lead);
-  letter-spacing: -0.04em;
+  display: inline-block;
+  width: 9rem;
+  height: 1.75rem;
+  background: var(--logo) no-repeat left center / contain;
 }
 
 .meta-cell {

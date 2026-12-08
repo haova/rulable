@@ -28,11 +28,11 @@ body {
   margin-bottom: var(--spacing-lg);
 }
 
-h1 {
-  font-size: var(--type-size-lg);
-  font-weight: var(--type-heading);
-  letter-spacing: -0.01em;
-  transition: color var(--motion-duration) var(--motion-ease);
+.header h1 {
+  display: inline-block;
+  width: 6.5rem;
+  height: 1.5rem;
+  background: var(--logo) no-repeat left center / contain;
 }
 
 h2 {
