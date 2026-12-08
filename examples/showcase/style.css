@@ -751,3 +751,45 @@ button.swatch-input {
   font-size: var(--type-caption);
   color: var(--color-muted);
 }
+
+.typo-playground {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-medium);
+}
+
+.typo-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-small);
+}
+
+.typo-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-tiny);
+  padding-top: var(--spacing-small);
+  border-top: 1px solid var(--color-border);
+}
+
+.typo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--spacing-tiny);
+  font-size: var(--type-caption);
+}
+
+.typo-meta code {
+  color: var(--color-muted);
+}
+
+.typo-sample {
+  margin: 0;
+  font-family: var(--type-heading);
+}
+
+.typo-upper {
+  text-transform: uppercase;
+}

@@ -166,7 +166,9 @@ A `$` reference resolves to the target's computed value (not its rule), evaluate
 | `rotateHue(c, deg, fmt)`           | Rotates OKLCH hue by `deg` within sRGB gamut.              |
 | `harmony(c, type, names, fmt)`     | Generates a color harmony palette.                         |
 | `opacity(c, alpha, fmt)`           | Sets alpha (`0`–`1`) on a color.                           |
-| `shadow(elev, color?, light?, opts?)` | Computes a `box-shadow` using 2.5D lighting.            |
+| `shadow(elev, color?, l?, opts?)`  | Computes a shadow using 2.5D lighting.                     |
+| `leading(size, options?)`          | Computes leading inversely from size or scale.             |
+| `tracking(size, options?)`         | Computes tracking logarithmically from size/scale.         |
 | `svg(content)`                     | Encodes SVG markup as a CSS data URI.                      |
 | `svgText(text, color, seed?, bg?)` | Generates a single-line glyph SVG data URI.                |
 
@@ -207,6 +209,7 @@ function customRule(anchor, param, children) {
 - [Rules Reference](https://github.com/haova/rulable/blob/master/docs/rules.md) - Full reference for all built-in rules (`dimension`, `shadow`, color, scale, list, SVG).
 - [Color Specification](https://github.com/haova/rulable/blob/master/docs/color.md) - OKLCH contrast and surface/content lightness model.
 - [Effect Specification](https://github.com/haova/rulable/blob/master/docs/effect.md) - 2.5D directional lighting model and shadow formulas.
+- [Typography Specification](https://github.com/haova/rulable/blob/master/docs/typography.md) - 2D spatial spacing model for size, leading, and tracking.
 
 ## License
 

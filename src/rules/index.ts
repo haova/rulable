@@ -28,3 +28,13 @@ export {
 export { list } from './list';
 export { ratio, scale } from './scale';
 export { svg, svgText } from './svg';
+export {
+  leading,
+  resolveLeading,
+  resolveTracking,
+  tracking,
+  type LeadingOptions,
+  type MappedSizeResult,
+  type SizeTarget,
+  type TrackingOptions,
+} from './typography';

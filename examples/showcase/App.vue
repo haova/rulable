@@ -18,11 +18,13 @@ import {
   contrastColor,
   harmony,
   inherit,
+  leading,
   list,
   ratio,
   scale,
   surface,
   svgText,
+  tracking,
   WCAG_CONTRAST,
 } from '../../src/index';
 import {
@@ -188,6 +190,71 @@ const mixAmounts = {
 
 const contrastTargetDeltaL = 0.5;
 
+type TypeScriptLocale = 'en' | 'vi' | 'ja' | 'zh';
+
+const TYPE_SAMPLES: Record<
+  TypeScriptLocale,
+  {
+    label: string;
+    lines: [string, string];
+    leadingBase: number;
+    leadingMin: number;
+  }
+> = {
+  en: {
+    label: 'EN',
+    lines: ['Coherent by rule.', 'Expressive by theme.'],
+    leadingBase: 1.6,
+    leadingMin: 1.05,
+  },
+  vi: {
+    label: 'VI',
+    lines: ['Mạch lạc theo quy tắc.', 'Biểu cảm theo chủ đề Ắ, Ề, Ỗ, Ự.'],
+    leadingBase: 1.65,
+    leadingMin: 1.15,
+  },
+  ja: {
+    label: '日本語',
+    lines: ['ルールで一貫性を保つ。', 'テーマで表現力を引き出す。'],
+    leadingBase: 1.7,
+    leadingMin: 1.2,
+  },
+  zh: {
+    label: '中文',
+    lines: ['以規則保持一致。', '以主題展現風格表現。'],
+    leadingBase: 1.75,
+    leadingMin: 1.2,
+  },
+};
+
+const typeLocale = ref<TypeScriptLocale>('en');
+const typeLeadingBase = ref(TYPE_SAMPLES.en.leadingBase);
+const typeLeadingMin = ref(TYPE_SAMPLES.en.leadingMin);
+const typeTrackingBase = ref(0);
+const typeTrackingSlope = ref(0.018);
+const typeUppercase = ref(false);
+
+function selectTypeLocale(locale: TypeScriptLocale) {
+  typeLocale.value = locale;
+  const preset = TYPE_SAMPLES[locale];
+  typeLeadingBase.value = preset.leadingBase;
+  typeLeadingMin.value = preset.leadingMin;
+}
+
+function resetTypography() {
+  selectTypeLocale('en');
+  typeTrackingBase.value = 0;
+  typeTrackingSlope.value = 0.018;
+  typeUppercase.value = false;
+}
+
+watch(typeUppercase, (isUpper) => {
+  typeTrackingBase.value = isUpper ? 0.05 : 0;
+  typeLeadingMin.value = isUpper
+    ? Math.max(1.0, TYPE_SAMPLES[typeLocale.value].leadingMin - 0.05)
+    : TYPE_SAMPLES[typeLocale.value].leadingMin;
+});
+
 const breakpoints = [
   { name: 'mobile', value: '40rem' },
   { name: 'tablet', value: '50rem' },
@@ -318,12 +385,14 @@ const codeSnippet = computed(() => {
     'contrastColor',
     ...(selectedHarmony.value !== 'none' ? ['harmony'] : []),
     'inherit',
+    'leading',
     'list',
     'presetRulable',
     'ratio',
     'scale',
     'surface',
     'svgText',
+    'tracking',
   ].sort();
 
   const activeFamily = fontApplied.value
@@ -349,6 +418,15 @@ ${formatColorBlock('light')}
     type: {
       caption: '${typeCaption}',
       size: scale('${typeSizeBase}', ${typeSizeStep}, ${list(typeSizeNames)}),
+      leading: leading('$.type.size', {
+        base: ${typeLeadingBase.value},
+        min: ${typeLeadingMin.value},
+        baseTracking: '${typeTrackingBase.value}em',
+      }),
+      tracking: tracking('$.type.size', {
+        base: '${typeTrackingBase.value}em',
+        slope: '${typeTrackingSlope.value}em',
+      }),
       family: list(${JSON.stringify(activeFamily)}),
       heading: list(${JSON.stringify(activeHeading)}),
       mono: list(${JSON.stringify(typeFamilies.mono)}),
@@ -511,12 +589,14 @@ const resolvedTheme = computed(() => {
     'contrastColor',
     'harmony',
     'inherit',
+    'leading',
     'list',
     'presetRulable',
     'ratio',
     'scale',
     'surface',
     'svgText',
+    'tracking',
     `"use strict";\n${body.replace(/presetRulable\(/, 'return presetRulable(')}`,
   );
   return exec(
@@ -526,13 +606,28 @@ const resolvedTheme = computed(() => {
     contrastColor,
     harmony,
     inherit,
+    leading,
     list,
     createStyle,
     ratio,
     scale,
     surface,
     svgText,
+    tracking,
   );
+});
+
+const typographyRows = computed(() => {
+  const lightType = resolvedTheme.value?.light?.type ?? {};
+  const sizes = (lightType.size ?? {}) as Record<string, string>;
+  const leadings = (lightType.leading ?? {}) as Record<string, number>;
+  const trackings = (lightType.tracking ?? {}) as Record<string, string>;
+  return [...typeSizeNames].reverse().map((name) => ({
+    name,
+    size: sizes[name] ?? '',
+    leading: Number((leadings[name] ?? 1.6).toFixed(2)),
+    tracking: trackings[name] ?? '0em',
+  }));
 });
 
 watchEffect(() => {
@@ -912,6 +1007,125 @@ watchEffect(() => {
         <div v-for="size in spacingSizes" :key="size" class="spacing-row">
           <code>--spacing-{{ size }}</code>
           <div :class="['spacing-bar', `bar-${size}`]"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="typography" class="section">
+      <header class="section-header section-header-row">
+        <h2>Typography</h2>
+        <div class="color-theme-toggle" role="group" aria-label="Typography">
+          <button
+            v-for="(item, key) in TYPE_SAMPLES"
+            :key="key"
+            type="button"
+            :aria-pressed="typeLocale === key"
+            :class="[
+              'btn',
+              typeLocale === key ? 'btn-primary' : 'btn-secondary',
+            ]"
+            @click="selectTypeLocale(key)"
+          >
+            {{ item.label }}
+          </button>
+          <button
+            type="button"
+            :aria-pressed="typeUppercase"
+            :class="['btn', typeUppercase ? 'btn-primary' : 'btn-secondary']"
+            @click="typeUppercase = !typeUppercase"
+          >
+            UPPERCASE
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            @click="resetTypography"
+          >
+            Reset
+          </button>
+        </div>
+      </header>
+
+      <div class="typo-playground">
+        <div class="svg-controls">
+          <label>
+            <span
+              >Base Leading (<code>L_0</code>:
+              {{ typeLeadingBase.toFixed(2) }})</span
+            >
+            <input
+              v-model.number="typeLeadingBase"
+              type="range"
+              min="1.3"
+              max="1.9"
+              step="0.05"
+            />
+          </label>
+          <label>
+            <span
+              >Min Leading (<code>L_min</code>:
+              {{ typeLeadingMin.toFixed(2) }})</span
+            >
+            <input
+              v-model.number="typeLeadingMin"
+              type="range"
+              min="0.95"
+              max="1.3"
+              step="0.05"
+            />
+          </label>
+          <label>
+            <span
+              >Base Tracking (<code>t_0</code>:
+              {{ typeTrackingBase.toFixed(3) }}em)</span
+            >
+            <input
+              v-model.number="typeTrackingBase"
+              type="range"
+              min="-0.02"
+              max="0.08"
+              step="0.005"
+            />
+          </label>
+          <label>
+            <span
+              >Tracking Slope (<code>k</code>:
+              {{ typeTrackingSlope.toFixed(3) }}em)</span
+            >
+            <input
+              v-model.number="typeTrackingSlope"
+              type="range"
+              min="0"
+              max="0.04"
+              step="0.002"
+            />
+          </label>
+        </div>
+
+        <div class="typo-list">
+          <div v-for="row in typographyRows" :key="row.name" class="typo-row">
+            <div class="typo-meta">
+              <strong>{{ row.name }}</strong>
+              <code>
+                {{ row.size }} / {{ row.leading }} / {{ row.tracking }}
+              </code>
+            </div>
+            <p
+              :class="[
+                'typo-sample',
+                `type-${row.name}`,
+                { 'typo-upper': typeUppercase },
+              ]"
+              :style="{
+                lineHeight: `var(--type-leading-${row.name})`,
+                letterSpacing: `var(--type-tracking-${row.name})`,
+              }"
+            >
+              {{ TYPE_SAMPLES[typeLocale].lines[0] }}<br />{{
+                TYPE_SAMPLES[typeLocale].lines[1]
+              }}
+            </p>
+          </div>
         </div>
       </div>
     </section>

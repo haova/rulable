@@ -42,10 +42,10 @@ Inject `css` into `<style>` or write it to a `.css` file.
 
 ### `RulableOptions`
 
-| Option         | Type                | Default   | Description                                                       |
-| -------------- | ------------------- | --------- | ----------------------------------------------------------------- |
-| `reset`        | `boolean`           | `true`    | Includes modern CSS reset rules before theme variables.           |
-| `defaultTheme` | `string`            | `'light'` | Theme emitted on `:root` and used as the default fallback.        |
+| Option         | Type                | Default   | Description                                                             |
+| -------------- | ------------------- | --------- | ----------------------------------------------------------------------- |
+| `reset`        | `boolean`           | `true`    | Includes modern CSS reset rules before theme variables.                 |
+| `defaultTheme` | `string`            | `'light'` | Theme emitted on `:root` and used as the default fallback.              |
 | `snap`         | `readonly string[]` | —         | Rounds matching unit values at CSS output (e.g. `['1px', '0.125rem']`). |
 
 ---
@@ -91,10 +91,10 @@ Import `'virtual:uno.css'` in your app entry.
 
 Extends `RulableOptions` with:
 
-| Option      | Type      | Default | Description                                                              |
-| ----------- | --------- | ------- | ------------------------------------------------------------------------ |
-| `utilities` | `boolean` | `true`  | Enables color utilities, `css-[...]`, and `<breakpoint>:*` variants.     |
-| `mediaVar`  | `boolean` | `true`  | Replaces `var(--...)` inside `@media (...)` preludes at build time.      |
+| Option      | Type      | Default | Description                                                          |
+| ----------- | --------- | ------- | -------------------------------------------------------------------- |
+| `utilities` | `boolean` | `true`  | Enables color utilities, `css-[...]`, and `<breakpoint>:*` variants. |
+| `mediaVar`  | `boolean` | `true`  | Replaces `var(--...)` inside `@media (...)` preludes at build time.  |
 
 ---
 
@@ -118,9 +118,9 @@ document.documentElement.dataset.theme = 'dark';
 
 Any token value can be a literal, a `$` reference, or a `Rule`:
 
-| Reference                    | Scope                                                      |
-| ---------------------------- | ---------------------------------------------------------- |
-| `$.<name-1>.<name-2>`        | Resolves within the current theme (e.g. `$.color.surface`). |
+| Reference                    | Scope                                                         |
+| ---------------------------- | ------------------------------------------------------------- |
+| `$.<name-1>.<name-2>`        | Resolves within the current theme (e.g. `$.color.surface`).   |
 | `$<theme>.<name-1>.<name-2>` | Resolves from a specific theme (e.g. `$light.color.primary`). |
 
 - References resolve to **computed values** once in dependency order (circular references throw).

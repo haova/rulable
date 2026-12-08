@@ -5,8 +5,8 @@
 body {
   font-family: var(--type-family);
   font-size: var(--type-size-base);
-  line-height: var(--type-leading);
-  letter-spacing: var(--type-tracking);
+  line-height: var(--type-leading-base);
+  letter-spacing: var(--type-tracking-base);
   transition:
     background-color var(--motion-duration) var(--motion-ease),
     color var(--motion-duration) var(--motion-ease);
@@ -37,6 +37,8 @@ body {
 
 h2 {
   font-size: var(--type-size-sm);
+  line-height: var(--type-leading-sm);
+  letter-spacing: var(--type-tracking-sm);
   font-weight: 400;
   color: var(--color-muted);
   transition: color var(--motion-duration) var(--motion-ease);
@@ -88,6 +90,8 @@ p + p {
 
 .list .muted {
   font-size: var(--type-size-sm);
+  line-height: var(--type-leading-sm);
+  letter-spacing: var(--type-tracking-sm);
   transition: color var(--motion-duration) var(--motion-ease);
 }
 
@@ -109,6 +113,8 @@ a:hover {
   display: flex;
   gap: var(--spacing-md);
   font-size: var(--type-size-sm);
+  line-height: var(--type-leading-sm);
+  letter-spacing: var(--type-tracking-sm);
   color: var(--color-muted);
 }
 
