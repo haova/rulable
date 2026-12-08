@@ -309,17 +309,6 @@ body {
   border: var(--border-thin) solid var(--color-border);
 }
 
-.status-warn {
-  background-color: var(--color-accent);
-  color: var(--color-on-accent);
-  border-color: var(--color-accent);
-}
-
-.status-out {
-  background-color: var(--color-ink);
-  color: var(--color-on-ink);
-}
-
 .item-block {
   height: 9rem;
   border: var(--border-thick) solid var(--color-border);

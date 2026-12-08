@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Added `options` parameter to `presetRulable(tokens, options?)` (`reset`, `defaultTheme`, `mediaVar`, `utilities`).
+- Added `bg-*`, `text-*`, `border-*`, `outline-*`, `css-[...]`, and `<breakpoint>:*` utilities.
+- Updated docs and theme examples (`minimalism`, `brutalism`, `maximalism`).
+
 ## 1.0.0
 
 - Initial release of `rulable` (`presetRulable`).

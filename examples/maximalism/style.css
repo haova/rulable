@@ -100,26 +100,6 @@ main {
   font-weight: 700;
 }
 
-.seal-cobalt {
-  background-color: var(--color-cobalt);
-  color: var(--color-on-dark);
-}
-
-.seal-butter {
-  background-color: var(--color-butter);
-  color: var(--color-on-bright);
-}
-
-.seal-magenta {
-  background-color: var(--color-magenta);
-  color: var(--color-on-dark);
-}
-
-.seal-tangerine {
-  background-color: var(--color-tangerine);
-  color: var(--color-on-bright);
-}
-
 .pill-btn {
   padding: 0.4rem 0.9rem;
   border: 2px solid var(--color-ink);
@@ -155,26 +135,6 @@ main {
 
 .nav-pill:hover {
   transform: translateY(-2px) rotate(-1deg);
-}
-
-.pill-butter {
-  background-color: var(--color-butter);
-  color: var(--color-on-bright);
-}
-
-.pill-magenta {
-  background-color: var(--color-magenta);
-  color: var(--color-on-dark);
-}
-
-.pill-emerald {
-  background-color: var(--color-emerald);
-  color: var(--color-on-dark);
-}
-
-.pill-tangerine {
-  background-color: var(--color-tangerine);
-  color: var(--color-on-bright);
 }
 
 .hero {
@@ -420,26 +380,6 @@ main {
   transform: translate(-3px, -3px);
 }
 
-.card-butter {
-  background-color: var(--color-butter);
-  color: var(--color-on-bright);
-}
-
-.card-magenta {
-  background-color: var(--color-magenta);
-  color: var(--color-on-dark);
-}
-
-.card-cobalt {
-  background-color: var(--color-cobalt);
-  color: var(--color-on-dark);
-}
-
-.card-emerald {
-  background-color: var(--color-emerald);
-  color: var(--color-on-dark);
-}
-
 .card-head {
   display: flex;
   justify-content: space-between;
@@ -554,26 +494,6 @@ main {
   transform: rotate(-3deg) scale(1.03);
   outline: 3px dashed var(--color-paper);
   outline-offset: 3px;
-}
-
-.pick-butter {
-  background-color: var(--color-butter);
-  color: var(--color-on-bright);
-}
-
-.pick-magenta {
-  background-color: var(--color-magenta);
-  color: var(--color-on-dark);
-}
-
-.pick-cobalt {
-  background-color: var(--color-tangerine);
-  color: var(--color-on-bright);
-}
-
-.pick-emerald {
-  background-color: var(--color-emerald);
-  color: var(--color-on-dark);
 }
 
 .mosaic-list {

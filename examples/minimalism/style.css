@@ -3,8 +3,6 @@
 }
 
 body {
-  background-color: var(--color-bg);
-  color: var(--color-fg);
   font-family: var(--type-family);
   font-size: var(--type-size-base);
   line-height: var(--type-leading);
@@ -90,7 +88,6 @@ p + p {
 
 .list .muted {
   font-size: var(--type-size-sm);
-  color: var(--color-muted);
   transition: color var(--motion-duration) var(--motion-ease);
 }
 

@@ -27,7 +27,9 @@ describe('color relationship', () => {
     }) as Record<string, Record<string, unknown>>;
 
     expect(result.theme.hexToOklch).toBeInstanceOf(Color);
-    expect(String(result.theme.hexToOklch)).toBe('oklch(0.7845 0.1325 181.912)');
+    expect(String(result.theme.hexToOklch)).toBe(
+      'oklch(0.7845 0.1325 181.912)',
+    );
     expect(String(result.theme.rgbToHex)).toBe('#0f766e');
     expect(String(result.theme.oklchToRgb)).toBe('rgb(255 0 0)');
     expect(String(result.theme.hexToRgba)).toBe('rgba(51, 102, 153, 0.502)');

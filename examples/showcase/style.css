@@ -457,10 +457,10 @@ code {
   }
 
   .swatch-harmony-row {
-  margin-top: var(--spacing-small);
-}
+    margin-top: var(--spacing-small);
+  }
 
-.swatch-contrast-row {
+  .swatch-contrast-row {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 

@@ -4,11 +4,53 @@ _A Configurable Styling Framework_
 
 [Showcase](https://rulable.haova.me/showcase/)
 
+**Table of Contents**
+
+- [Examples](#examples)
+- [Usage](#usage)
+- [Goals](#goals)
+- [Config](#config)
+- [Rules](#rules)
+- [Anchors](#anchors)
+- [Relationships](#relationships)
+- [Utilities](#utilities)
+- [Custom Relationships](#custom-relationships)
+
 ## Examples
 
 - [Minimalism](https://rulable.haova.me/minimalism/) - Personal page with theme-adapted typography, spacing, and layout.
 - [Brutalism](https://rulable.haova.me/brutalism/) - Industrial fashion landing page with exposed grid borders and marquee.
 - [Maximalism](https://rulable.haova.me/maximalism/) - Flower shop with layered colors, mixed typefaces, and patterns.
+
+## Usage
+
+```bash
+npm i -D rulable unocss
+```
+
+Configure `uno.config.ts` and import `'virtual:uno.css'` in your app entry:
+
+```ts
+import { defineConfig } from 'unocss';
+import { inherit, presetRulable, ratio } from 'rulable';
+
+export default defineConfig({
+  presets: [
+    presetRulable({
+      light: {
+        color: { surface: '#ffffff', primary: '#0f766e' },
+        spacing: ratio('0.25rem', 2, ['sm', 'md', 'lg']),
+        breakpoint: { mobile: '40rem' },
+      },
+      dark: inherit('$light', {
+        color: { surface: '#09090b', primary: '#2dd4bf' },
+      }),
+    }),
+  ],
+});
+```
+
+Use generated variables (`--color-surface`), utilities (`bg-surface`, `mobile:css-[display:flex]`), or switch themes via `document.documentElement.dataset.theme = 'dark'`.
 
 ## Goals
 
@@ -37,7 +79,8 @@ Every theme is emitted on `:root[data-theme='<theme>']`.
 
 **Specific `<name-1>`**
 
-- `breakpoint` - resolved at build time from the default theme inside `@media (...)`.
+- `breakpoint` - resolved at build time from the default theme inside `@media (...)` and generates `<breakpoint>:<utility>` responsive variants.
+- `color` - generates color utility classes referencing `--color-<name>`.
 
 ## Rules
 
@@ -63,8 +106,10 @@ An anchor can be a literal value provided directly (e.g. `#ffffff`, `0.25rem`, `
 
 An anchor can also reference another value dynamically using `$`:
 
-- `$.<name-1>.<name-2>` - references a value within the current theme (e.g. `$.color.surface`).
-- `$<theme>.<name-1>.<name-2>` - references a value from a specific theme (e.g. `$light.color.primary`).
+| Reference                    | Description                                                |
+| ---------------------------- | ---------------------------------------------------------- |
+| `$.<name-1>.<name-2>`        | Value within the current theme (e.g. `$.color.surface`).   |
+| `$<theme>.<name-1>.<name-2>` | Value from a specific theme (e.g. `$light.color.primary`). |
 
 A `$` reference resolves to the target's computed value (not its rule), evaluated once in dependency order.
 
@@ -72,19 +117,34 @@ A `$` reference resolves to the target's computed value (not its rule), evaluate
 
 **Built-in Relationships**
 
-- `direct(value)` - uses a literal value directly without transformation.
-- `inherit(target, children)` - inherits a base object and deep-merges child overrides.
-- `scale(anchor, step, steps)` - generates a linear scale array (count) or object (named step keys).
-- `ratio(anchor, factor, steps)` - generates a geometric scale array (count) or object (named step keys).
-- `color(anchor, format)` - converts a color value to `oklch` (default), `hex`, `rgb`, or `rgba`.
-- `surface(theme, format, tint)` - derives a `light` (default) or `dark` surface color in `hex` (default), `oklch`, `rgb`, or `rgba`, with an optional `tint` color.
-- `content(theme, format, tint)` - derives a `light` (default) or `dark` content color in `hex` (default), `oklch`, `rgb`, or `rgba`, with an optional `tint` color.
-- `colorMix(first, second, amount, format)` - mixes two colors in OKLCH by `amount` (`0` to `1`, default `0.5`) and outputs `hex` (default), `oklch`, `rgb`, or `rgba`.
-- `contrastColor(color, against, targetDeltaL, format)` - adjusts `color` lightness in OKLCH to meet `targetDeltaL` contrast against `against` (e.g. `WCAG_CONTRAST.AA` = `0.5`).
-- `rotateHue(color, deg, format)` - rotates a color's OKLCH hue by `deg` degrees and fits chroma to the sRGB gamut.
-- `harmony(color, type, names, format)` - generates a `monochromatic`, `complementary`, `analogous`, `triadic`, or `tetradic` palette object keyed by `names` (or indices).
+| Relationship                    | Description                                                |
+| ------------------------------- | ---------------------------------------------------------- |
+| `direct(val)`                   | Returns a literal value unchanged.                         |
+| `inherit(target, children)`     | Inherits a base object and deep-merges overrides.          |
+| `scale(anchor, step, steps)`    | Linear scale (array or named object).                      |
+| `ratio(anchor, factor, steps)`  | Geometric scale (array or named object).                   |
+| `color(anchor, fmt)`            | Converts a color (`oklch`, `hex`, `rgb`, `rgba`).          |
+| `surface(theme, fmt, tint)`     | Derives a `light`/`dark` surface color w. optional `tint`. |
+| `content(theme, fmt, tint)`     | Derives a `light`/`dark` content color w. optional `tint`. |
+| `colorMix(c1, c2, amt, fmt)`    | Mixes two colors in OKLCH by `amt` (`0`–`1`).              |
+| `contrastColor(c, ag, dL, fmt)` | Adjusts lightness in OKLCH to meet `dL` contrast.          |
+| `rotateHue(c, deg, fmt)`        | Rotates OKLCH hue by `deg` within sRGB gamut.              |
+| `harmony(c, type, names, fmt)`  | Generates a color harmony palette.                         |
 
-**Custom Relationships**
+## Utilities
+
+When `utilities` is enabled (default `true`), `presetRulable` generates utility classes and responsive variants from the default theme:
+
+| Class                    | Output                                     | Notes                |
+| ------------------------ | ------------------------------------------ | -------------------- |
+| `bg-<color.name>`        | `background-color: var(--color-<name>);`   | From `<theme>.color` |
+| `text-<color.name>`      | `color: var(--color-<name>);`              | From `<theme>.color` |
+| `border-<color.name>`    | `border-color: var(--color-<name>);`       | From `<theme>.color` |
+| `outline-<color.name>`   | `outline-color: var(--color-<name>);`      | From `<theme>.color` |
+| `css-[<prop>:<value>]`   | `<prop>: <value>;`                         |                      |
+| `<breakpoint>:<utility>` | `@media (min-width: <breakpoint>) { ... }` |                      |
+
+## Custom Relationships
 
 A relationship is an object with `args`, optional `children`, and `resolve(...args, children?)`. Any `$` references or nested relationships inside `args` and `children` are resolved before `resolve` runs:
 
@@ -100,87 +160,4 @@ function relation(anchor, param, children) {
     resolve: resolveRelation,
   };
 }
-```
-
-## Usage
-
-```bash
-npm i -D rulable unocss
-```
-
-Configure `uno.config.ts` (and import `'virtual:uno.css'` in your app entry):
-
-```ts
-import { defineConfig } from 'unocss';
-import { inherit, presetRulable, ratio, scale } from 'rulable';
-
-export default defineConfig({
-  presets: [
-    presetRulable({
-      light: {
-        color: {
-          surface: '#ffffff',
-          primary: '#0f766e',
-          accent: '$.color.primary',
-        },
-        spacing: ratio('0.25rem', 2, ['sm', 'md', 'lg']),
-        type: scale('1rem', 0.25, ['body', 'title']),
-        breakpoint: { mobile: '40rem' },
-      },
-      dark: inherit('$light', {
-        color: {
-          surface: '#09090b',
-          primary: '#2dd4bf',
-        },
-      }),
-    }),
-  ],
-});
-```
-
-Generated CSS variables (`light` is emitted on `:root`, `dark` on `@media (prefers-color-scheme: dark)` and `:root[data-theme='dark']`):
-
-```css
-:root {
-  --color-surface: #ffffff;
-  --color-primary: #0f766e;
-  --color-accent: #0f766e;
-  --spacing-sm: 0.25rem;
-  --spacing-md: 0.5rem;
-  --spacing-lg: 1rem;
-  --type-body: 1rem;
-  --type-title: 1.25rem;
-  --breakpoint-mobile: 40rem;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --color-surface: #09090b;
-    --color-primary: #2dd4bf;
-    ...
-  }
-}
-
-:root[data-theme='dark'] {
-  ...
-}
-```
-
-Use variables in standard CSS (`var(--...)` inside `@media (...)` is resolved at build time), and switch themes via `data-theme`:
-
-```css
-body {
-  background: var(--color-surface);
-  color: var(--color-primary);
-}
-
-@media (min-width: var(--breakpoint-mobile)) {
-  body {
-    font-size: var(--type-title);
-  }
-}
-```
-
-```ts
-document.documentElement.dataset.theme = 'dark'; // remove to follow system preference
 ```
