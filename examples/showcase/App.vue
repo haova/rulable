@@ -10,12 +10,19 @@ import {
 } from 'vue';
 import { createStyle } from '../../src/core';
 import { toCSS } from '../../src/css';
+import { resolve } from '../../src/resolve';
 import {
+  color,
   colorMix,
+  content,
+  contrastColor,
   harmony,
   inherit,
+  list,
   ratio,
   scale,
+  surface,
+  svg,
   WCAG_CONTRAST,
 } from '../../src/index';
 import {
@@ -31,6 +38,7 @@ import {
   resolveHarmony,
   resolveSurface,
 } from '../../src/rules/color';
+import OklchColorWheel from './OklchColorWheel.vue';
 
 type Mode = 'light' | 'dark';
 
@@ -221,96 +229,6 @@ function ensureLiveStyle() {
   return liveStyle;
 }
 
-const resolvedTheme = computed(() => {
-  const lightTintEnabled = tintByTheme.light;
-  const lightBaseSurface = resolveSurface(
-    'light',
-    undefined,
-    lightTintEnabled ? basePrimary.value : undefined,
-  );
-  const lightPrimary =
-    colorMode.value === 'light'
-      ? colors.primary
-      : resolveContrastColor(basePrimary.value, lightBaseSurface, 0.5);
-  const lightTint = lightTintEnabled ? lightPrimary : undefined;
-  const lightSurface =
-    colorMode.value === 'light'
-      ? colors.surface
-      : resolveSurface('light', undefined, lightTint);
-  const lightContent =
-    colorMode.value === 'light'
-      ? colors.content
-      : resolveContent('light', undefined, lightTint);
-  const lightPalette =
-    colorMode.value === 'light'
-      ? buildPalette(
-          lightPrimary,
-          lightSurface,
-          lightContent,
-          colors.panel,
-          colors.muted,
-          colors.border,
-        )
-      : buildPalette(lightPrimary, lightSurface, lightContent);
-
-  const darkTintEnabled = tintByTheme.dark;
-  const darkBaseSurface = resolveSurface(
-    'dark',
-    undefined,
-    darkTintEnabled ? basePrimary.value : undefined,
-  );
-  const darkPrimary =
-    colorMode.value === 'dark'
-      ? colors.primary
-      : resolveContrastColor(basePrimary.value, darkBaseSurface, 0.5);
-  const darkTint = darkTintEnabled ? darkPrimary : undefined;
-  const darkSurface =
-    colorMode.value === 'dark'
-      ? colors.surface
-      : resolveSurface('dark', undefined, darkTint);
-  const darkContent =
-    colorMode.value === 'dark'
-      ? colors.content
-      : resolveContent('dark', undefined, darkTint);
-  const darkPalette =
-    colorMode.value === 'dark'
-      ? buildPalette(
-          darkPrimary,
-          darkSurface,
-          darkContent,
-          colors.panel,
-          colors.muted,
-          colors.border,
-        )
-      : buildPalette(darkPrimary, darkSurface, darkContent);
-
-  return createStyle({
-    light: {
-      color: lightPalette,
-      spacing: ratio(spacingBase, spacingRatio, spacingSizes),
-      type: {
-        caption: typeCaption,
-        size: scale(typeSizeBase, typeSizeStep, typeSizeNames),
-        ...typeFamilies,
-      },
-      radius: ratio(radiusBase, radiusRatio, radiusSizes),
-    },
-    dark: inherit('$light', {
-      color: darkPalette,
-    }),
-  });
-});
-
-watchEffect(() => {
-  if (themeOverride.value) {
-    document.documentElement.dataset.theme = themeOverride.value;
-  } else {
-    delete document.documentElement.dataset.theme;
-  }
-
-  ensureLiveStyle().textContent = toCSS(resolvedTheme.value);
-});
-
 const onSystemChange = (event: MediaQueryListEvent) => {
   systemDark.value = event.matches;
 };
@@ -399,10 +317,12 @@ const codeSnippet = computed(() => {
     'contrastColor',
     ...(selectedHarmony.value !== 'none' ? ['harmony'] : []),
     'inherit',
+    'list',
     'presetRulable',
     'ratio',
     'scale',
     'surface',
+    'svg',
   ].sort();
 
   return `import {
@@ -413,18 +333,24 @@ const selectedColor = '${basePrimary.value}';
 
 presetRulable({
   light: {
+    asset: {
+      logo: ${logoSnippet.value},
+    },
 ${formatColorBlock('light')}
     spacing: ratio('${spacingBase}', ${spacingRatio}, ${list(spacingSizes)}),
     type: {
       caption: '${typeCaption}',
       size: scale('${typeSizeBase}', ${typeSizeStep}, ${list(typeSizeNames)}),
-      family: ${list(typeFamilies.family)},
-      heading: ${list(typeFamilies.heading)},
-      mono: ${list(typeFamilies.mono)},
+      family: list(${JSON.stringify(typeFamilies.family)}),
+      heading: list(${JSON.stringify(typeFamilies.heading)}),
+      mono: list(${JSON.stringify(typeFamilies.mono)}),
     },
     radius: ratio('${radiusBase}', ${radiusRatio}, ${list(radiusSizes)}),
   },
   dark: inherit('$light', {
+    asset: {
+      logo: ${logoSnippet.value},
+    },
 ${formatColorBlock('dark')}
   }),
 })`;
@@ -432,12 +358,128 @@ ${formatColorBlock('dark')}
 
 onMounted(() => mediaQuery.addEventListener('change', onSystemChange));
 onUnmounted(() => mediaQuery.removeEventListener('change', onSystemChange));
+const logoText = ref('RULABLE');
+const logoSeed = ref(42);
+const logoMode = ref<'params' | 'seed'>('params');
+const defaultLogoParams = {
+  waist: 0,
+  flatTop: 0,
+  bulge: 1,
+  gap: 0,
+  skew: 0,
+  roundness: 0,
+  strokeWidth: 1,
+  width: undefined as number | undefined,
+  jitter: 0,
+  cap: 'round' as 'round' | 'butt' | 'square',
+  join: 'round' as 'round' | 'miter' | 'bevel',
+  letterSpacing: 0,
+};
+
+const logoParams = reactive({ ...defaultLogoParams });
+
+const logoSnippet = computed(() => {
+  if (logoMode.value === 'seed') {
+    return `svg('${logoText.value}', '$.color.primary', ${logoSeed.value})`;
+  }
+  const overrides = Object.fromEntries(
+    Object.entries(logoParams).filter(
+      ([key, val]) =>
+        val !== defaultLogoParams[key as keyof typeof defaultLogoParams],
+    ),
+  );
+  return Object.keys(overrides).length > 0
+    ? `svg('${logoText.value}', '$.color.primary', ${JSON.stringify(overrides)})`
+    : `svg('${logoText.value}', '$.color.primary')`;
+});
+
+function randomizeLogoParams() {
+  const r = (min: number, max: number, step: number) =>
+    Number(
+      (Math.round((min + Math.random() * (max - min)) / step) * step).toFixed(
+        2,
+      ),
+    );
+  logoParams.waist = r(-1, 1, 0.1);
+  logoParams.flatTop = Math.random() > 0.5 ? r(0.1, 1, 0.1) : 0;
+  logoParams.bulge = r(0.7, 1.3, 0.05);
+  logoParams.gap = Math.random() > 0.6 ? r(0.05, 0.25, 0.02) : 0;
+  logoParams.skew = r(-1.2, 1.2, 0.1);
+  logoParams.roundness = Math.random() > 0.4 ? r(0.1, 0.3, 0.02) : 0;
+  logoParams.strokeWidth = r(0.6, 1.6, 0.1);
+  logoParams.width = Math.random() > 0.5 ? r(7, 10, 0.5) : undefined;
+  logoParams.jitter = Math.random() > 0.5 ? r(0.2, 1.2, 0.1) : 0;
+  logoParams.cap = (['round', 'butt', 'square'] as const)[
+    Math.floor(Math.random() * 3)
+  ];
+  logoParams.join = (['round', 'miter', 'bevel'] as const)[
+    Math.floor(Math.random() * 3)
+  ];
+  logoParams.letterSpacing = Math.random() > 0.5 ? r(-1, 2.5, 0.25) : 0;
+}
+
+function resetLogoParams() {
+  Object.assign(logoParams, defaultLogoParams);
+}
+
+function onLogoWidthInput(event: Event) {
+  const val = Number((event.target as HTMLInputElement).value);
+  logoParams.width = val < 6 ? undefined : val;
+}
+
+const resolvedTheme = computed(() => {
+  const body = codeSnippet.value.replace(
+    /^import\s+\{[\s\S]*?\}\s+from\s+'rulable';\s*/m,
+    '',
+  );
+  const exec = new Function(
+    'color',
+    'colorMix',
+    'content',
+    'contrastColor',
+    'harmony',
+    'inherit',
+    'list',
+    'presetRulable',
+    'ratio',
+    'scale',
+    'surface',
+    'svg',
+    `"use strict";\n${body.replace(/presetRulable\(/, 'return presetRulable(')}`,
+  );
+  return exec(
+    color,
+    colorMix,
+    content,
+    contrastColor,
+    harmony,
+    inherit,
+    list,
+    createStyle,
+    ratio,
+    scale,
+    surface,
+    svg,
+  );
+});
+
+watchEffect(() => {
+  if (themeOverride.value) {
+    document.documentElement.dataset.theme = themeOverride.value;
+  } else {
+    delete document.documentElement.dataset.theme;
+  }
+
+  ensureLiveStyle().textContent = toCSS(resolvedTheme.value);
+});
 </script>
 
 <template>
   <header class="site-header">
     <div class="container header-inner">
-      <strong class="brand">Rulable</strong>
+      <strong class="brand" aria-label="Rulable">
+        <span class="brand-logo" aria-hidden="true"></span>
+      </strong>
       <nav class="header-nav">
         <a href="https://github.com/haova/rulable">GitHub</a>
       </nav>
@@ -449,23 +491,17 @@ onUnmounted(() => mediaQuery.removeEventListener('change', onSystemChange));
       <header class="section-header section-header-row">
         <h2>Color</h2>
         <div class="color-theme-toggle" role="group" aria-label="Color theme">
-          <label
-            class="btn btn-secondary color-seed-picker"
-            for="seed-color-input"
+          <OklchColorWheel
+            v-model="basePrimary"
+            label="base primary"
+            trigger-class="btn btn-secondary color-seed-picker"
           >
             <span
               class="color-seed-dot"
               :style="{ backgroundColor: basePrimary }"
             ></span>
-            <input
-              id="seed-color-input"
-              v-model="basePrimary"
-              class="sr-only"
-              type="color"
-              aria-label="base primary color"
-            />
             <code>{{ basePrimary }}</code>
-          </label>
+          </OklchColorWheel>
           <button
             v-for="mode in ['light', 'dark'] as const"
             :key="mode"
@@ -504,54 +540,45 @@ onUnmounted(() => mediaQuery.removeEventListener('change', onSystemChange));
       </header>
 
       <div class="swatch-grid">
-        <label class="swatch swatch-input" for="primary-input">
-          <div class="swatch-chip swatch-chip-bordered swatch-primary"></div>
-          <input
-            id="primary-input"
-            v-model="colors.primary"
-            class="sr-only"
-            type="color"
-            aria-label="primary color"
-          />
-          <div class="swatch-meta">
-            <div class="swatch-title">
+        <OklchColorWheel
+          v-model="colors.primary"
+          label="primary"
+          trigger-class="swatch swatch-input"
+        >
+          <span class="swatch-chip swatch-chip-bordered swatch-primary"></span>
+          <span class="swatch-meta">
+            <span class="swatch-title">
               <strong>primary</strong>
               <code>--color-primary</code>
-            </div>
+            </span>
             <code>{{ colors.primary }}</code>
             <code>{{ resolveColor(colors.primary, 'oklch') }}</code>
-          </div>
-        </label>
+          </span>
+        </OklchColorWheel>
 
-        <label
+        <OklchColorWheel
           v-for="item in pickers"
           :key="item.key"
-          class="swatch swatch-input"
-          :for="`${item.key}-input`"
+          v-model="colors[item.key]"
+          :label="item.key"
+          trigger-class="swatch swatch-input"
         >
-          <div
+          <span
             :class="[
               'swatch-chip',
               'swatch-chip-bordered',
               `swatch-${item.key}`,
             ]"
-          ></div>
-          <input
-            :id="`${item.key}-input`"
-            v-model="colors[item.key]"
-            class="sr-only"
-            type="color"
-            :aria-label="`${item.key} color`"
-          />
-          <div class="swatch-meta">
-            <div class="swatch-title">
+          ></span>
+          <span class="swatch-meta">
+            <span class="swatch-title">
               <strong>{{ item.key }}</strong>
               <code>{{ item.cssVar }}</code>
-            </div>
+            </span>
             <code>{{ colors[item.key] }}</code>
             <code>{{ resolveColor(colors[item.key], 'oklch') }}</code>
-          </div>
-        </label>
+          </span>
+        </OklchColorWheel>
       </div>
 
       <div v-if="harmonyColors.length" class="swatch-grid swatch-harmony-row">
@@ -595,8 +622,171 @@ onUnmounted(() => mediaQuery.removeEventListener('change', onSystemChange));
       </div>
     </section>
 
+    <section id="svg" class="section">
+      <header
+        class="section-header"
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+        "
+      >
+        <h2>SVG</h2>
+        <code>--asset-logo</code>
+      </header>
+      <div class="svg-playground">
+        <div class="svg-preview" role="img" :aria-label="logoText"></div>
+        <div class="svg-controls">
+          <label>
+            Text
+            <input v-model="logoText" type="text" maxlength="12" />
+          </label>
+          <label>
+            Mode
+            <select v-model="logoMode">
+              <option value="params">Params</option>
+              <option value="seed">Seed</option>
+            </select>
+          </label>
+          <template v-if="logoMode === 'seed'">
+            <label>
+              Seed ({{ logoSeed }})
+              <input v-model.number="logoSeed" type="number" />
+            </label>
+            <button
+              type="button"
+              @click="logoSeed = Math.floor(Math.random() * 1000)"
+            >
+              Randomize
+            </button>
+            <button type="button" @click="logoSeed = 42">Reset</button>
+          </template>
+          <template v-else>
+            <label
+              >Waist ({{ logoParams.waist }})
+              <input
+                v-model.number="logoParams.waist"
+                type="range"
+                min="-1"
+                max="1"
+                step="0.1"
+            /></label>
+            <label
+              >Flat Top ({{ logoParams.flatTop }})
+              <input
+                v-model.number="logoParams.flatTop"
+                type="range"
+                min="0"
+                max="1"
+                step="0.1"
+            /></label>
+            <label
+              >Bulge ({{ logoParams.bulge }})
+              <input
+                v-model.number="logoParams.bulge"
+                type="range"
+                min="0.7"
+                max="1.3"
+                step="0.05"
+            /></label>
+            <label
+              >Gap ({{ logoParams.gap }})
+              <input
+                v-model.number="logoParams.gap"
+                type="range"
+                min="0"
+                max="0.3"
+                step="0.02"
+            /></label>
+            <label
+              >Skew ({{ logoParams.skew }})
+              <input
+                v-model.number="logoParams.skew"
+                type="range"
+                min="-1.5"
+                max="1.5"
+                step="0.1"
+            /></label>
+            <label
+              >Roundness ({{ logoParams.roundness }})
+              <input
+                v-model.number="logoParams.roundness"
+                type="range"
+                min="0"
+                max="0.3"
+                step="0.02"
+            /></label>
+            <label
+              >Stroke ({{ logoParams.strokeWidth }})
+              <input
+                v-model.number="logoParams.strokeWidth"
+                type="range"
+                min="0.4"
+                max="2"
+                step="0.1"
+            /></label>
+            <label
+              >Width ({{ logoParams.width ?? 'undefined' }})
+              <input
+                :value="logoParams.width ?? 5.5"
+                type="range"
+                min="5.5"
+                max="11"
+                step="0.5"
+                @input="onLogoWidthInput"
+            /></label>
+            <label
+              >Jitter ({{ logoParams.jitter }})
+              <input
+                v-model.number="logoParams.jitter"
+                type="range"
+                min="0"
+                max="1.5"
+                step="0.05"
+            /></label>
+            <label
+              >Spacing ({{ logoParams.letterSpacing }})
+              <input
+                v-model.number="logoParams.letterSpacing"
+                type="range"
+                min="-2"
+                max="4"
+                step="0.25"
+            /></label>
+            <label>
+              Cap
+              <select v-model="logoParams.cap">
+                <option value="round">round</option>
+                <option value="butt">butt</option>
+                <option value="square">square</option>
+              </select>
+            </label>
+            <label>
+              Join
+              <select v-model="logoParams.join">
+                <option value="round">round</option>
+                <option value="miter">miter</option>
+                <option value="bevel">bevel</option>
+              </select>
+            </label>
+            <button type="button" @click="randomizeLogoParams">
+              Randomize
+            </button>
+            <button type="button" @click="resetLogoParams">Reset</button>
+          </template>
+        </div>
+      </div>
+    </section>
+
     <section id="scale" class="section">
-      <header class="section-header">
+      <header
+        class="section-header"
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+        "
+      >
         <h2>Linear Scale</h2>
         <p>
           <code
@@ -614,7 +804,14 @@ onUnmounted(() => mediaQuery.removeEventListener('change', onSystemChange));
     </section>
 
     <section id="ratio" class="section">
-      <header class="section-header">
+      <header
+        class="section-header"
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+        "
+      >
         <h2>Geometric Ratio</h2>
         <p>
           <code
@@ -632,7 +829,14 @@ onUnmounted(() => mediaQuery.removeEventListener('change', onSystemChange));
     </section>
 
     <section id="media" class="section">
-      <header class="section-header">
+      <header
+        class="section-header"
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+        "
+      >
         <h2>Media Var Transformer</h2>
         <p>
           Standard CSS <code>@media (min-width: var(--breakpoint-*))</code>
