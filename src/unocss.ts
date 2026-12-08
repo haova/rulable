@@ -11,7 +11,7 @@ type CodeString = {
 
 function createMediaVarTransformer(mediaVars: Record<string, string>) {
   return {
-    name: 'haova-style-media-var',
+    name: 'rulable-media-var',
     enforce: 'pre' as const,
     idFilter: (id: string) =>
       /\.(css|scss|sass|less|styl|stylus|pcss|postcss)($|\?)/.test(id) ||
@@ -38,7 +38,7 @@ function createMediaVarTransformer(mediaVars: Record<string, string>) {
   };
 }
 
-export function presetHaoVA(options: Record<string, unknown> = {}) {
+export function presetRulable(options: Record<string, unknown> = {}) {
   const resolved = createStyle(options);
   const css = [resetCSS(), toCSS(resolved)].filter(Boolean).join('\n\n');
   const defaultTokens = isPlainObject(resolved.light)
@@ -47,7 +47,7 @@ export function presetHaoVA(options: Record<string, unknown> = {}) {
   const mediaVars = defaultTokens ? flattenVars(defaultTokens) : {};
 
   return {
-    name: 'haova-style',
+    name: 'rulable',
     preflights: [
       {
         getCSS: () => css,

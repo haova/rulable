@@ -1,14 +1,14 @@
-# HaoVA Style
+# Rulable
 
 _A Configurable Styling Framework_
 
-[Showcase](https://style.haova.me/showcase/)
+[Showcase](https://rulable.haova.me/showcase/)
 
 ## Examples
 
-- [Minimalism](https://style.haova.me/minimalism/) - Personal page with theme-adapted typography, spacing, and layout.
-- [Brutalism](https://style.haova.me/brutalism/) - Industrial fashion landing page with exposed grid borders and marquee.
-- [Maximalism](https://style.haova.me/maximalism/) - Flower shop with layered colors, mixed typefaces, and patterns.
+- [Minimalism](https://rulable.haova.me/minimalism/) - Personal page with theme-adapted typography, spacing, and layout.
+- [Brutalism](https://rulable.haova.me/brutalism/) - Industrial fashion landing page with exposed grid borders and marquee.
+- [Maximalism](https://rulable.haova.me/maximalism/) - Flower shop with layered colors, mixed typefaces, and patterns.
 
 ## Goals
 
@@ -104,26 +104,19 @@ function relation(anchor, param, children) {
 
 ## Usage
 
-`@haova/style` is published on GitHub Packages. Add `.npmrc` with a GitHub token that has `read:packages` scope, then install:
-
-```ini
-@haova:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
-```
-
 ```bash
-npm i -D @haova/style unocss
+npm i -D rulable unocss
 ```
 
 Configure `uno.config.ts` (and import `'virtual:uno.css'` in your app entry):
 
 ```ts
 import { defineConfig } from 'unocss';
-import { inherit, presetHaoVA, ratio, scale } from '@haova/style';
+import { inherit, presetRulable, ratio, scale } from 'rulable';
 
 export default defineConfig({
   presets: [
-    presetHaoVA({
+    presetRulable({
       light: {
         color: {
           surface: '#ffffff',

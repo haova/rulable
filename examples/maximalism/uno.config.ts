@@ -5,7 +5,7 @@ import {
   content,
   contrastColor,
   inherit,
-  presetHaoVA,
+  presetRulable,
   ratio,
   rotateHue,
   surface,
@@ -13,7 +13,7 @@ import {
 
 export default defineConfig({
   presets: [
-    presetHaoVA({
+    presetRulable({
       light: {
         color: {
           cream: surface('light', 'hex', '#fff5e4'),

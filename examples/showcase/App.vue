@@ -214,7 +214,7 @@ let liveStyle: HTMLStyleElement | null = null;
 function ensureLiveStyle() {
   if (liveStyle) return liveStyle;
   liveStyle = document.createElement('style');
-  liveStyle.id = 'haova-live';
+  liveStyle.id = 'rulable-live';
   document.head.appendChild(liveStyle);
   return liveStyle;
 }
@@ -397,7 +397,7 @@ const codeSnippet = computed(() => {
     'contrastColor',
     ...(selectedHarmony.value !== 'none' ? ['harmony'] : []),
     'inherit',
-    'presetHaoVA',
+    'presetRulable',
     'ratio',
     'scale',
     'surface',
@@ -405,11 +405,11 @@ const codeSnippet = computed(() => {
 
   return `import {
 ${imports.map((name) => `  ${name},`).join('\n')}
-} from '@haova/style';
+} from 'rulable';
 
 const selectedColor = '${basePrimary.value}';
 
-presetHaoVA({
+presetRulable({
   light: {
 ${formatColorBlock('light')}
     spacing: ratio('${spacingBase}', ${spacingRatio}, ${list(spacingSizes)}),
@@ -435,9 +435,9 @@ onUnmounted(() => mediaQuery.removeEventListener('change', onSystemChange));
 <template>
   <header class="site-header">
     <div class="container header-inner">
-      <strong class="brand">HaoVA Style</strong>
+      <strong class="brand">Rulable</strong>
       <nav class="header-nav">
-        <a href="https://github.com/haova/style">GitHub</a>
+        <a href="https://github.com/haova/rulable">GitHub</a>
       </nav>
     </div>
   </header>
@@ -653,8 +653,8 @@ onUnmounted(() => mediaQuery.removeEventListener('change', onSystemChange));
   <footer class="site-footer">
     <div class="container">
       <p>
-        HaoVA Style 2.0 &mdash;
-        <a href="https://github.com/haova/style">github.com/haova/style</a>
+        Rulable 1.0 &mdash;
+        <a href="https://github.com/haova/rulable">github.com/haova/rulable</a>
       </p>
     </div>
   </footer>

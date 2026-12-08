@@ -1,15 +1,15 @@
 import MagicString from 'magic-string';
 import { createGenerator } from 'unocss';
 import { describe, expect, it } from 'vitest';
-import { presetHaoVA, resetCSS } from '../src/index';
+import { presetRulable, resetCSS } from '../src/index';
 
 async function preflight(options: Record<string, unknown> = {}) {
-  const uno = await createGenerator({ presets: [presetHaoVA(options)] });
+  const uno = await createGenerator({ presets: [presetRulable(options)] });
 
   return (await uno.generate('', { preflights: true })).css;
 }
 
-describe('presetHaoVA', () => {
+describe('presetRulable', () => {
   it('emits resetCSS when no options are provided', async () => {
     const css = await preflight();
 
@@ -43,7 +43,7 @@ describe('presetHaoVA', () => {
 
   it('throws on invalid references in options', () => {
     expect(() =>
-      presetHaoVA({
+      presetRulable({
         light: {
           color: {
             accent: '$.color.missing',
@@ -56,7 +56,7 @@ describe('presetHaoVA', () => {
   it('replaces var(--...) inside @media preludes while keeping body vars intact', async () => {
     const uno = await createGenerator({
       presets: [
-        presetHaoVA({
+        presetRulable({
           light: {
             breakpoint: {
               mobile: '40rem',
@@ -70,7 +70,7 @@ describe('presetHaoVA', () => {
     });
 
     const transformer = uno.config.transformers?.find(
-      (item) => item.name === 'haova-style-media-var',
+      (item) => item.name === 'rulable-media-var',
     );
     expect(transformer).toBeDefined();
     expect(transformer?.idFilter?.('src/app.css')).toBe(true);

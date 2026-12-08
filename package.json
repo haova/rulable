@@ -1,6 +1,6 @@
 {
-  "name": "@haova/style",
-  "version": "2.0.1",
+  "name": "rulable",
+  "version": "1.0.0",
   "type": "module",
   "description": "A Configurable Styling Framework",
   "main": "./dist/index.cjs",
@@ -21,10 +21,6 @@
   "files": [
     "dist"
   ],
-  "publishConfig": {
-    "registry": "https://npm.pkg.github.com",
-    "access": "public"
-  },
   "scripts": {
     "prepublishOnly": "npm run typecheck && npm test && npm run build",
     "example": "node scripts/example.mjs",
@@ -36,13 +32,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/haova/style.git"
+    "url": "git+https://github.com/haova/rulable.git"
   },
   "keywords": [],
   "bugs": {
-    "url": "https://github.com/haova/style/issues"
+    "url": "https://github.com/haova/rulable/issues"
   },
-  "homepage": "https://github.com/haova/style#readme",
+  "homepage": "https://github.com/haova/rulable#readme",
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.1.1",
     "prettier": "3.9.10",
