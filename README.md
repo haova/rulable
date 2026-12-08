@@ -15,6 +15,7 @@ _A Configurable Styling Framework_
 - [Utilities](#utilities)
 - [Custom Rules](#custom-rules)
 - [Documentation](#documentation)
+- [License](#license)
 
 ## Examples
 
@@ -206,3 +207,7 @@ function customRule(anchor, param, children) {
 - [Rules Reference](https://github.com/haova/rulable/blob/master/docs/rules.md) - Full reference for all built-in rules (`dimension`, `shadow`, color, scale, list, SVG).
 - [Color Specification](https://github.com/haova/rulable/blob/master/docs/color.md) - OKLCH contrast and surface/content lightness model.
 - [Effect Specification](https://github.com/haova/rulable/blob/master/docs/effect.md) - 2.5D directional lighting model and shadow formulas.
+
+## License
+
+[MIT](https://github.com/haova/rulable/blob/master/LICENSE)

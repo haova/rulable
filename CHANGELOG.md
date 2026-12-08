@@ -6,6 +6,7 @@
 - Added `snap` option (`string[]`) to `rulable` and `presetRulable` for unit step rounding.
 - Added `dimension` rule and `Dimension` class for shared unit parsing, snapping, and formatting across rules (`scale`, `ratio`, `shadow`).
 - Updated `presetRulable` to call `rulable()` directly and updated `maximalism` example to use `shadow` and `snap: ['1px', '0.125rem']`.
+- Added `docs/usage.md`, `docs/rules.md`, `docs/effect.md`, updated `README.md`, and added MIT `LICENSE`.
 
 ## 1.1.0
 
