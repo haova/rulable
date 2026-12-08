@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { toCSS } from '../src/css';
+import { resolve } from '../src/resolve';
+import { inherit } from '../src/rules/base';
 import {
   Color,
   WCAG_CONTRAST,
@@ -7,15 +10,12 @@ import {
   content,
   contrastColor,
   harmony,
-  inherit,
   opacity,
-  resolve,
   rotateHue,
   surface,
-  toCSS,
-} from '../src/index';
+} from '../src/rules/color';
 
-describe('color relationship', () => {
+describe('color rule', () => {
   it('converts a color string to a Color instance with oklch by default or a specified format', () => {
     const result = resolve({
       theme: {

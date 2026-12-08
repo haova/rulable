@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { inherit, ratio, scale } from '../src/relationships';
+import { inherit, ratio, scale } from '../src/rules';
 import { breakdown, resolve, sort } from '../src/resolve';
-import type { Container, Relationship } from '../src/types';
+import type { Container, Rule } from '../src/types';
 
-function mockRel<T, A extends unknown[]>(
+function mockRule<T, A extends unknown[]>(
   fn: (...args: A) => T,
-  ...args: Relationship<T, A>['args']
-): Relationship<T, A> {
+  ...args: Rule<T, A>['args']
+): Rule<T, A> {
   return {
     args,
     resolve: (...resolvedArgs: [...A, Container?]) =>
@@ -17,7 +17,7 @@ function mockRel<T, A extends unknown[]>(
 function withChildren<T, C extends Container>(
   arg: T,
   children: C,
-): Relationship<unknown, [T], C> {
+): Rule<unknown, [T], C> {
   return {
     args: [arg],
     children,
@@ -28,19 +28,19 @@ function withChildren<T, C extends Container>(
 }
 
 describe('breakdown & sort', () => {
-  it('breaks down primitives, refs, objects, arrays, relationships, nested args, and children', () => {
-    const nestedRel = mockRel(
+  it('breaks down primitives, refs, objects, arrays, rules, nested args, and children', () => {
+    const nestedRule = mockRule(
       (v: string) => v,
-      mockRel((v: string) => v, 'nested'),
+      mockRule((v: string) => v, 'nested'),
     );
-    const objArgRel = mockRel((v: { x: number }) => v, { x: 1 });
+    const objArgRule = mockRule((v: { x: number }) => v, { x: 1 });
     const withObjChildren = withChildren('$base', {
       child: 1,
-      sub: mockRel((v: number) => v, 2),
+      sub: mockRule((v: number) => v, 2),
     });
     const withArrChildren = withChildren('$base', [
       'x',
-      mockRel((v: string) => v, 'y'),
+      mockRule((v: string) => v, 'y'),
     ]);
 
     const entries = breakdown('$', {
@@ -56,9 +56,9 @@ describe('breakdown & sort', () => {
           primary: '$light.color.surface',
         },
       },
-      arr: ['a', mockRel((v: number) => v, 2)],
-      nestedRel,
-      objArgRel,
+      arr: ['a', mockRule((v: number) => v, 2)],
+      nestedRule,
+      objArgRule,
       withObjChildren,
       withArrChildren,
     });
@@ -72,13 +72,13 @@ describe('breakdown & sort', () => {
     expect(byPath.get('$.dark.color.primary')?.deps).toEqual([
       '$.light.color.surface',
     ]);
-    expect(byPath.get('$.nestedRel')?.deps).toEqual([
-      '$.nestedRel.@args.0',
-      '$.nestedRel.@args.0.@args.0',
+    expect(byPath.get('$.nestedRule')?.deps).toEqual([
+      '$.nestedRule.@args.0',
+      '$.nestedRule.@args.0.@args.0',
     ]);
-    expect(byPath.get('$.objArgRel')?.deps).toEqual([
-      '$.objArgRel.@args.0',
-      '$.objArgRel.@args.0.x',
+    expect(byPath.get('$.objArgRule')?.deps).toEqual([
+      '$.objArgRule.@args.0',
+      '$.objArgRule.@args.0.x',
     ]);
     expect(byPath.get('$.withObjChildren')?.deps).toEqual([
       '$.withObjChildren.@args.0',
@@ -136,8 +136,8 @@ describe('breakdown & sort', () => {
 
     expect(() =>
       resolve({
-        a: mockRel((v: string) => v, '$b'),
-        b: mockRel((v: string) => v, '$a'),
+        a: mockRule((v: string) => v, '$b'),
+        b: mockRule((v: string) => v, '$a'),
       }),
     ).toThrow(/Circular reference/);
 
@@ -152,7 +152,7 @@ describe('breakdown & sort', () => {
 describe('resolve values', () => {
   it('resolves direct values, refs, nested args, arrays, and children', () => {
     const offset = (anchor: string, delta: number) =>
-      mockRel((a: string, d: number) => `${a}:${d}`, anchor, delta);
+      mockRule((a: string, d: number) => `${a}:${d}`, anchor, delta);
 
     const result = resolve({
       ref: '$obj.surface',
@@ -174,21 +174,21 @@ describe('resolve values', () => {
           primary: '$light.color.primary',
         },
       },
-      arr: ['a', mockRel((v: number) => v * 2, 3)],
-      nestedRel: mockRel(
+      arr: ['a', mockRule((v: number) => v * 2, 3)],
+      nestedRule: mockRule(
         (v: string) => `${v}!`,
-        mockRel((v: string) => v.toUpperCase(), 'nested'),
+        mockRule((v: string) => v.toUpperCase(), 'nested'),
       ),
-      objArgRel: mockRel((v: { x: number }) => v.x + 1, {
-        x: mockRel((n: number) => n, 1),
+      objArgRule: mockRule((v: { x: number }) => v.x + 1, {
+        x: mockRule((n: number) => n, 1),
       } as unknown as { x: number }),
       withObjChildren: withChildren('$base', {
         child: 1,
-        sub: mockRel((v: number) => v, 2),
+        sub: mockRule((v: number) => v, 2),
       }),
       withArrChildren: withChildren('$base', [
         'x',
-        mockRel((v: string) => v, 'y'),
+        mockRule((v: string) => v, 'y'),
       ]),
     });
 
@@ -213,8 +213,8 @@ describe('resolve values', () => {
         },
       },
       arr: ['a', 6],
-      nestedRel: 'NESTED!',
-      objArgRel: 2,
+      nestedRule: 'NESTED!',
+      objArgRule: 2,
       withObjChildren: {
         base: 'BASE',
         children: { child: 1, sub: 2 },

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { List, inherit, list, resolve, toCSS } from '../src/index';
+import { toCSS } from '../src/css';
+import { resolve } from '../src/resolve';
+import { inherit } from '../src/rules/base';
+import { List, list } from '../src/rules/list';
 
-describe('list relationship', () => {
+describe('list rule', () => {
   it('converts an array to a List instance with comma separator by default or custom separator', () => {
     const result = resolve({
       theme: {

@@ -8,27 +8,29 @@ import {
   watch,
   watchEffect,
 } from 'vue';
+import { createStyle } from '../../src/core';
+import { toCSS } from '../../src/css';
+import {
+  colorMix,
+  harmony,
+  inherit,
+  ratio,
+  scale,
+  WCAG_CONTRAST,
+} from '../../src/index';
 import {
   COLOR_HARMONY,
   Color,
   type ColorHarmony,
   type ColorValue,
-  colorMix,
   contrastRatio,
-  createStyle,
-  harmony,
-  inherit,
-  ratio,
   resolveColor,
   resolveColorMix,
   resolveContent,
   resolveContrastColor,
   resolveHarmony,
   resolveSurface,
-  scale,
-  toCSS,
-  WCAG_CONTRAST,
-} from '../../src/index';
+} from '../../src/rules/color';
 
 type Mode = 'light' | 'dark';
 

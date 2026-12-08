@@ -1,17 +1,17 @@
-import type { Ref, Relationship } from './types';
+import type { Ref, Rule } from './types';
 
 export function isRef(value: unknown): value is Ref {
   return typeof value === 'string' && value.startsWith('$');
 }
 
-export function isRelationship(value: unknown): value is Relationship {
+export function isRule(value: unknown): value is Rule {
   return (
     typeof value === 'object' &&
     value !== null &&
     'resolve' in value &&
-    typeof (value as Relationship).resolve === 'function' &&
+    typeof (value as Rule).resolve === 'function' &&
     'args' in value &&
-    Array.isArray((value as Relationship).args)
+    Array.isArray((value as Rule).args)
   );
 }
 
@@ -26,7 +26,7 @@ export function isPlainObject(
     typeof value !== 'object' ||
     value === null ||
     Array.isArray(value) ||
-    isRelationship(value)
+    isRule(value)
   ) {
     return false;
   }

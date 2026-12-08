@@ -10,11 +10,10 @@ _A Configurable Styling Framework_
 - [Usage](#usage)
 - [Goals](#goals)
 - [Config](#config)
-- [Rules](#rules)
 - [Anchors](#anchors)
-- [Relationships](#relationships)
+- [Rules](#rules)
 - [Utilities](#utilities)
-- [Custom Relationships](#custom-relationships)
+- [Custom Rules](#custom-rules)
 
 ## Examples
 
@@ -54,9 +53,9 @@ Use generated variables (`--color-surface`), utilities (`bg-surface`, `mobile:cs
 
 ## Goals
 
-- **Coherent by rule.** A modern CSS reset, composable relationships, and standard CSS output give every project a solid foundation without imposing a fixed token schema.
-- **Expressive by theme.** Every theme owns its own anchors and relationships, shaping color, space, and rhythm to convey a distinct mood.
-- **Limitless by design.** Every default - from anchors to relationship parameters - can be configured or overridden, with safe fallbacks that keep the system resilient.
+- **Coherent by rule.** A modern CSS reset, composable rules, and standard CSS output give every project a solid foundation without imposing a fixed token schema.
+- **Expressive by theme.** Every theme owns its own anchors and rules, shaping color, space, and rhythm to convey a distinct mood.
+- **Limitless by design.** Every default - from anchors to rule parameters - can be configured or overridden, with safe fallbacks that keep the system resilient.
 
 ## Config
 
@@ -64,7 +63,7 @@ Use generated variables (`--color-surface`), utilities (`bg-surface`, `mobile:cs
 {
   <theme>: {
     <name-1>: {
-      <name-2>: <value> | <$ref> | <relationship>
+      <name-2>: <value> | <$ref> | <rule>
     }
   }
 }
@@ -81,20 +80,6 @@ Every theme is emitted on `:root[data-theme='<theme>']`.
 
 - `breakpoint` - resolved at build time from the default theme inside `@media (...)` and generates `<breakpoint>:<utility>` responsive variants.
 - `color` - generates color utility classes referencing `--color-<name>`.
-
-## Rules
-
-```text
-1. Rule:    value = relationship(anchor, parameter)
-2. Config:  <name>: <relationship>(<...anchors>, <...parameters>)
-3. Output:  --<name-path>: <computed value>;
-```
-
-| Component    | Role                                            |
-| ------------ | ----------------------------------------------- |
-| Anchor       | Base value for derivation                       |
-| Parameter    | Controls how the value is derived               |
-| Relationship | Rule that transforms an anchor with a parameter |
 
 ## Anchors
 
@@ -113,11 +98,23 @@ An anchor can also reference another value dynamically using `$`:
 
 A `$` reference resolves to the target's computed value (not its rule), evaluated once in dependency order.
 
-## Relationships
+## Rules
 
-**Built-in Relationships**
+```text
+1. Rule:    value = rule(anchor, parameter)
+2. Config:  <name>: <rule>(<...anchors>, <...parameters>)
+3. Output:  --<name-path>: <computed value>;
+```
 
-| Relationship                    | Description                                                |
+| Component | Role                                  |
+| --------- | ------------------------------------- |
+| Anchor    | Base value for derivation             |
+| Parameter | Controls how the value is derived     |
+| Rule      | Transforms an anchor with a parameter |
+
+**Built-in Rules**
+
+| Rule                            | Description                                                |
 | ------------------------------- | ---------------------------------------------------------- |
 | `direct(val)`                   | Returns a literal value unchanged.                         |
 | `inherit(target, children)`     | Inherits a base object and deep-merges overrides.          |
@@ -144,20 +141,20 @@ When `utilities` is enabled (default `true`), `presetRulable` generates utility 
 | `css-[<prop>:<value>]`   | `<prop>: <value>;`                         |                      |
 | `<breakpoint>:<utility>` | `@media (min-width: <breakpoint>) { ... }` |                      |
 
-## Custom Relationships
+## Custom Rules
 
-A relationship is an object with `args`, optional `children`, and `resolve(...args, children?)`. Any `$` references or nested relationships inside `args` and `children` are resolved before `resolve` runs:
+A rule is an object with `args`, optional `children`, and `resolve(...args, children?)`. Any `$` references or nested rules inside `args` and `children` are resolved before `resolve` runs:
 
 ```ts
-function resolveRelation(anchor, param, children) {
+function resolveRule(anchor, param, children) {
   /* ... */
 }
 
-function relation(anchor, param, children) {
+function customRule(anchor, param, children) {
   return {
     args: [anchor, param],
     children,
-    resolve: resolveRelation,
+    resolve: resolveRule,
   };
 }
 ```

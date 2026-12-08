@@ -1,7 +1,3 @@
-export * from './core';
-export * from './css';
-export * from './relationships';
-export * from './resolve';
-export * from './types';
-export * from './unocss';
-export * from './utils';
+export * from './rules';
+export { type Rule } from './types';
+export { presetRulable, type PresetRulableOptions } from './unocss';

@@ -2,13 +2,13 @@ export type Ref = `$${string}`;
 
 export type Container = Record<string, unknown> | unknown[];
 
-export type StyleValue<T = unknown> = T | Ref | Relationship<T>;
+export type StyleValue<T = unknown> = T | Ref | Rule<T>;
 
 export type ResolvableArgs<A extends unknown[]> = {
   [K in keyof A]: StyleValue<A[K]>;
 };
 
-export interface Relationship<
+export interface Rule<
   T = unknown,
   A extends unknown[] = any[],
   C extends Container = Container,

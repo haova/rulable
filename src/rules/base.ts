@@ -1,4 +1,4 @@
-import type { Ref, Relationship } from '../types';
+import type { Ref, Rule } from '../types';
 import { isPlainObject } from '../utils';
 
 function identity<T>(value: T): T {
@@ -22,7 +22,7 @@ function deepMerge(
   return output;
 }
 
-export function direct<T>(value: T): Relationship<T, [T]> {
+export function direct<T>(value: T): Rule<T, [T]> {
   return { args: [value], resolve: identity };
 }
 
@@ -31,7 +31,7 @@ export function inherit<
 >(
   target: Ref | T,
   children: Record<string, unknown> = {},
-): Relationship<T, [T], Record<string, unknown>> {
+): Rule<T, [T], Record<string, unknown>> {
   return {
     args: [target],
     children,

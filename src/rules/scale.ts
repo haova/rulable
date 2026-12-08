@@ -1,4 +1,4 @@
-import type { Ref, Relationship } from '../types';
+import type { Ref, Rule } from '../types';
 
 function resolveScaleAt(base: number | string, delta: number, index: number) {
   const match =
@@ -30,7 +30,7 @@ export function scale(
   anchor: number | string | Ref,
   step: number | Ref,
   steps: number | readonly string[] | Ref,
-): Relationship<
+): Rule<
   (number | string)[] | Record<string, number | string>,
   [number | string, number, number | readonly string[]]
 > {
@@ -82,7 +82,7 @@ export function ratio(
   anchor: number | string | Ref,
   factor: number | Ref,
   steps: number | readonly string[] | Ref,
-): Relationship<
+): Rule<
   (number | string)[] | Record<string, number | string>,
   [number | string, number, number | readonly string[]]
 > {

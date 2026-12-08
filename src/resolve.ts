@@ -1,10 +1,10 @@
-import type { Container, Ref, Relationship } from './types';
-import { direct } from './relationships';
-import { isArray, isPlainObject, isRef, isRelationship } from './utils';
+import type { Container, Ref, Rule } from './types';
+import { direct } from './rules';
+import { isArray, isPlainObject, isRef, isRule } from './utils';
 
 export interface BreakdownEntry {
   path: string;
-  rel: Relationship;
+  rule: Rule;
   deps: string[];
 }
 
@@ -28,16 +28,16 @@ export function breakdown(parent: string, input: Container): BreakdownEntry[] {
     if (isPlainObject(value) || isArray(value)) {
       const children = breakdown(path, value);
       values.push(
-        { path, rel: direct(value), deps: children.map((c) => c.path) },
+        { path, rule: direct(value), deps: children.map((c) => c.path) },
         ...children,
       );
-    } else if (isRelationship(value)) {
+    } else if (isRule(value)) {
       const args = breakdown(`${path}.@args`, value.args);
       const children = value.children ? breakdown(path, value.children) : [];
       values.push(
         {
           path,
-          rel: value,
+          rule: value,
           deps: [...args.map((a) => a.path), ...children.map((c) => c.path)],
         },
         ...args,
@@ -46,7 +46,7 @@ export function breakdown(parent: string, input: Container): BreakdownEntry[] {
     } else {
       values.push({
         path,
-        rel: direct(value),
+        rule: direct(value),
         deps: isRef(value) ? [resolveRef(value, path)] : [],
       });
     }
@@ -107,27 +107,27 @@ export function resolve(
   const entries = sort(breakdown('$', input));
   const resolved = new Map<string, unknown>();
 
-  for (const { path, rel, deps } of entries) {
-    const args = rel.args.map((arg, i) => {
+  for (const { path, rule, deps } of entries) {
+    const args = rule.args.map((arg, i) => {
       const argPath = `${path}.@args.${i}`;
       if (resolved.has(argPath)) return resolved.get(argPath);
       return isRef(arg) ? resolved.get(deps[0]) : arg;
     });
 
     if (
-      rel.children === undefined &&
-      rel.args.length === 1 &&
+      rule.children === undefined &&
+      rule.args.length === 1 &&
       !resolved.has(`${path}.@args.0`) &&
-      (isPlainObject(rel.args[0]) || isArray(rel.args[0]))
+      (isPlainObject(rule.args[0]) || isArray(rule.args[0]))
     ) {
-      resolved.set(path, buildContainer(path, rel.args[0], resolved));
+      resolved.set(path, buildContainer(path, rule.args[0], resolved));
       continue;
     }
 
     const value =
-      rel.children !== undefined
-        ? rel.resolve(...args, buildContainer(path, rel.children, resolved))
-        : rel.resolve(...args);
+      rule.children !== undefined
+        ? rule.resolve(...args, buildContainer(path, rule.children, resolved))
+        : rule.resolve(...args);
 
     resolved.set(path, value);
   }

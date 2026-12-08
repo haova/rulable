@@ -1,4 +1,4 @@
-import type { Ref, Relationship } from '../types';
+import type { Ref, Rule } from '../types';
 
 export type ColorFormat = 'oklch' | 'hex' | 'rgb' | 'rgba';
 export type ColorTheme = 'light' | 'dark';
@@ -301,7 +301,7 @@ export function resolveColor(
 export function color(
   anchor: ColorValue | Ref,
   format: ColorFormat | Ref = 'oklch',
-): Relationship<ColorValue, [ColorValue, ColorFormat]> {
+): Rule<ColorValue, [ColorValue, ColorFormat]> {
   return {
     args: [anchor, format],
     resolve: resolveColor,
@@ -326,7 +326,7 @@ export function surface(
   theme: ColorTheme | Ref = 'light',
   format: ColorFormat | Ref = 'hex',
   tint?: ColorValue | Ref,
-): Relationship<Color, [ColorTheme, ColorFormat, ColorValue?]> {
+): Rule<Color, [ColorTheme, ColorFormat, ColorValue?]> {
   return {
     args: tint === undefined ? [theme, format] : [theme, format, tint],
     resolve: resolveSurface,
@@ -351,7 +351,7 @@ export function content(
   theme: ColorTheme | Ref = 'light',
   format: ColorFormat | Ref = 'hex',
   tint?: ColorValue | Ref,
-): Relationship<Color, [ColorTheme, ColorFormat, ColorValue?]> {
+): Rule<Color, [ColorTheme, ColorFormat, ColorValue?]> {
   return {
     args: tint === undefined ? [theme, format] : [theme, format, tint],
     resolve: resolveContent,
@@ -390,7 +390,7 @@ export function colorMix(
   second: ColorValue | Ref,
   amount: number | Ref = 0.5,
   format: ColorFormat | Ref = 'hex',
-): Relationship<ColorValue, [ColorValue, ColorValue, number, ColorFormat]> {
+): Rule<ColorValue, [ColorValue, ColorValue, number, ColorFormat]> {
   return {
     args: [first, second, amount, format],
     resolve: resolveColorMix,
@@ -416,7 +416,7 @@ export function contrastColor(
   second: ColorValue | Ref,
   targetDeltaL: number | Ref,
   format: ColorFormat | Ref = 'hex',
-): Relationship<ColorValue, [ColorValue, ColorValue, number, ColorFormat]> {
+): Rule<ColorValue, [ColorValue, ColorValue, number, ColorFormat]> {
   return {
     args: [first, second, targetDeltaL, format],
     resolve: resolveContrastColor,
@@ -438,7 +438,7 @@ export function rotateHue(
   color: ColorValue | Ref,
   deg: number | Ref,
   format: ColorFormat | Ref = 'hex',
-): Relationship<ColorValue, [ColorValue, number, ColorFormat]> {
+): Rule<ColorValue, [ColorValue, number, ColorFormat]> {
   return {
     args: [color, deg, format],
     resolve: resolveRotateHue,
@@ -460,7 +460,7 @@ export function opacity(
   color: ColorValue | Ref,
   alpha: number | Ref,
   format: ColorFormat | Ref = 'hex',
-): Relationship<ColorValue, [ColorValue, number, ColorFormat]> {
+): Rule<ColorValue, [ColorValue, number, ColorFormat]> {
   return {
     args: [color, alpha, format],
     resolve: resolveOpacity,
@@ -511,7 +511,7 @@ export function harmony(
   type: ColorHarmony | Ref,
   names?: string[] | Ref,
   format: ColorFormat | Ref = 'hex',
-): Relationship<
+): Rule<
   Record<string, ColorValue>,
   [ColorValue, ColorHarmony, string[] | undefined, ColorFormat]
 > {

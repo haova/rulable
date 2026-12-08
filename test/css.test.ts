@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { resetCSS, resolve, toCSS } from '../src/index';
+import { resetCSS, toCSS } from '../src/css';
+import { resolve } from '../src/resolve';
 
 describe('resetCSS', () => {
   it('returns modern CSS reset rules', () => {

@@ -1,11 +1,8 @@
 import MagicString from 'magic-string';
 import { createGenerator } from 'unocss';
 import { describe, expect, it } from 'vitest';
-import {
-  presetRulable,
-  resetCSS,
-  type PresetRulableOptions,
-} from '../src/index';
+import { resetCSS } from '../src/css';
+import { presetRulable, type PresetRulableOptions } from '../src/index';
 
 async function preflight(
   tokens: Record<string, unknown> = {},

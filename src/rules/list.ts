@@ -1,4 +1,4 @@
-import type { Ref, Relationship } from '../types';
+import type { Ref, Rule } from '../types';
 
 export type ListValue = readonly unknown[] | List;
 
@@ -44,7 +44,7 @@ export function resolveList(items: ListValue, separator = ', '): List {
 export function list(
   anchor: ListValue | Ref,
   separator: string | Ref = ', ',
-): Relationship<List, [ListValue, string]> {
+): Rule<List, [ListValue, string]> {
   return {
     args: [anchor, separator],
     resolve: resolveList,
