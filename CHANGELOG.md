@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1
+
+- Added `leading` and `tracking` typography rules (`resolveLeading`, `resolveTracking`) with `docs/typography.md`.
+- Updated `minimalism` example (`px` type scale, `leading`, `tracking`, `snap: ['1px']`).
+- Added interactive Typography playground (`EN`, `VI`, `日本語`, `中文`) to `showcase`.
+
 ## 1.2.0
 
 - Added `shadow` rule with 2.5D polar lighting (`angle`, `altitude`, `diffusion`), `inset`, and `spread` support.
