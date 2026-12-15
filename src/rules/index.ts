@@ -25,6 +25,15 @@ export {
   type LightSource,
   type ShadowOptions,
 } from './effect';
+export {
+  gradient,
+  resolveGradient,
+  type GradientOptions,
+  type GradientSpace,
+  type GradientStop,
+  type GradientStopInput,
+  type GradientType,
+} from './gradient';
 export { list } from './list';
 export { ratio, scale } from './scale';
 export { svg, svgText } from './svg';
