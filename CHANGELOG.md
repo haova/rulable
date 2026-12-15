@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added `gradient` rule (`linear`, `radial`, `conic`; stops accept refs and nested rules; OKLCH interpolation by default).
+- Added `skeuomorphism` example (hi-fi receiver using `shadow` lighting for raised and pressed surfaces).
+
 ## 1.2.1
 
 - Added `leading` and `tracking` typography rules (`resolveLeading`, `resolveTracking`) with `docs/typography.md`.

@@ -10,7 +10,7 @@ import {
   parseOklch,
   sampleChromaLut,
   wheelOffsetToOklch,
-} from '../examples/showcase/oklch';
+} from '../showcase/utils/oklch';
 import { Color } from '../src/rules/color';
 
 describe('oklch color wheel helpers', () => {

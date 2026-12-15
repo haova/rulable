@@ -22,6 +22,7 @@ _A Configurable Styling Framework_
 - [Minimalism](https://rulable.haova.me/minimalism/) - Personal page with theme-adapted typography, spacing, and layout.
 - [Brutalism](https://rulable.haova.me/brutalism/) - Industrial fashion landing page with exposed grid borders and marquee.
 - [Maximalism](https://rulable.haova.me/maximalism/) - Flower shop with layered colors, mixed typefaces, and patterns.
+- [Skeuomorphism](https://rulable.haova.me/skeuomorphism/) - Hi-fi receiver with 2.5D lighting, raised and recessed controls.
 
 ## Usage
 

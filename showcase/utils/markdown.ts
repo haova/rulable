@@ -1,4 +1,4 @@
-function escapeHtml(text) {
+function escapeHtml(text: string): string {
   return text
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
@@ -6,7 +6,7 @@ function escapeHtml(text) {
     .replaceAll('"', '&quot;');
 }
 
-function slugify(text) {
+function slugify(text: string): string {
   return text
     .toLowerCase()
     .replace(/`[^`]*`/g, '')
@@ -15,9 +15,9 @@ function slugify(text) {
     .replace(/\s+/g, '-');
 }
 
-function renderInline(text) {
-  const codeTokens = [];
-  const withPlaceholders = text.replace(/`([^`]+)`/g, (_, code) => {
+function renderInline(text: string): string {
+  const codeTokens: string[] = [];
+  const withPlaceholders = text.replace(/`([^`]+)`/g, (_, code: string) => {
     const index = codeTokens.push(`<code>${escapeHtml(code)}</code>`) - 1;
     return `\u0000CODE${index}\u0000`;
   });
@@ -30,11 +30,11 @@ function renderInline(text) {
 
   return formatted.replace(
     /\u0000CODE(\d+)\u0000/g,
-    (_, index) => codeTokens[Number(index)],
+    (_, index: string) => codeTokens[Number(index)],
   );
 }
 
-function splitTableRow(line) {
+function splitTableRow(line: string): string[] {
   return line
     .trim()
     .replace(/^\|/, '')
@@ -43,13 +43,13 @@ function splitTableRow(line) {
     .map((cell) => cell.trim());
 }
 
-function isTableDivider(line) {
+function isTableDivider(line: string): boolean {
   return /^\s*\|?(?:\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?\s*$/.test(line);
 }
 
-export function renderMarkdown(source) {
+export function renderMarkdown(source: string): string {
   const lines = source.replace(/\r\n?/g, '\n').split('\n');
-  const blocks = [];
+  const blocks: string[] = [];
   let i = 0;
 
   while (i < lines.length) {
@@ -63,7 +63,7 @@ export function renderMarkdown(source) {
     const fenceMatch = /^```(\w*)\s*$/.exec(line);
     if (fenceMatch) {
       const lang = fenceMatch[1];
-      const codeLines = [];
+      const codeLines: string[] = [];
       i++;
       while (i < lines.length && !/^```\s*$/.test(lines[i])) {
         codeLines.push(lines[i]);
@@ -94,7 +94,7 @@ export function renderMarkdown(source) {
     ) {
       const headers = splitTableRow(line);
       i += 2;
-      const rows = [];
+      const rows: string[][] = [];
       while (i < lines.length && lines[i].includes('|') && lines[i].trim()) {
         rows.push(splitTableRow(lines[i]));
         i++;
@@ -106,7 +106,7 @@ export function renderMarkdown(source) {
     }
 
     if (/^[-*]\s+/.test(line)) {
-      const items = [];
+      const items: string[] = [];
       while (i < lines.length && /^[-*]\s+/.test(lines[i])) {
         items.push(
           `<li>${renderInline(lines[i].replace(/^[-*]\s+/, ''))}</li>`,
@@ -117,7 +117,7 @@ export function renderMarkdown(source) {
       continue;
     }
 
-    const paraLines = [];
+    const paraLines: string[] = [];
     while (
       i < lines.length &&
       lines[i].trim() &&

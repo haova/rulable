@@ -8,9 +8,8 @@ import {
   watch,
   watchEffect,
 } from 'vue';
+import { useHead } from '@unhead/vue';
 import { createStyle } from '../../src/core';
-import { toCSS } from '../../src/css';
-import { resolve } from '../../src/resolve';
 import {
   color,
   colorMix,
@@ -40,13 +39,12 @@ import {
   resolveHarmony,
   resolveSurface,
 } from '../../src/rules/color';
-import OklchColorWheel from './OklchColorWheel.vue';
-import { buildSkeletonFont } from './font';
+import OklchColorWheel from '../components/OklchColorWheel.vue';
+import { buildSkeletonFont } from '../utils/font';
 
 type Mode = 'light' | 'dark';
 
-const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-const systemDark = ref(mediaQuery.matches);
+const systemDark = ref(false);
 const themeOverride = ref<Mode | null>(null);
 const tintByTheme = reactive<Record<Mode, boolean>>({
   light: false,
@@ -287,16 +285,6 @@ function buildPalette(
   };
 }
 
-let liveStyle: HTMLStyleElement | null = null;
-
-function ensureLiveStyle() {
-  if (liveStyle) return liveStyle;
-  liveStyle = document.createElement('style');
-  liveStyle.id = 'rulable-live';
-  document.head.appendChild(liveStyle);
-  return liveStyle;
-}
-
 const onSystemChange = (event: MediaQueryListEvent) => {
   systemDark.value = event.matches;
 };
@@ -442,8 +430,14 @@ ${formatColorBlock('dark')}
 })`;
 });
 
-onMounted(() => mediaQuery.addEventListener('change', onSystemChange));
-onUnmounted(() => mediaQuery.removeEventListener('change', onSystemChange));
+let mediaQuery: MediaQueryList | null = null;
+
+onMounted(() => {
+  mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  systemDark.value = mediaQuery.matches;
+  mediaQuery.addEventListener('change', onSystemChange);
+});
+onUnmounted(() => mediaQuery?.removeEventListener('change', onSystemChange));
 const logoText = ref('RULABLE');
 const logoSeed = ref(42);
 const logoMode = ref<'params' | 'seed'>('params');
@@ -630,24 +624,20 @@ const typographyRows = computed(() => {
   }));
 });
 
-watchEffect(() => {
-  if (themeOverride.value) {
-    document.documentElement.dataset.theme = themeOverride.value;
-  } else {
-    delete document.documentElement.dataset.theme;
-  }
-
-  ensureLiveStyle().textContent = toCSS(resolvedTheme.value);
+useHead({
+  title: 'Theme · Rulable',
 });
 </script>
 
 <template>
   <header class="site-header">
     <div class="container header-inner">
-      <strong class="brand" aria-label="Rulable">
+      <RouterLink to="/" class="brand" aria-label="Rulable">
         <span class="brand-logo" aria-hidden="true"></span>
-      </strong>
+      </RouterLink>
       <nav class="header-nav">
+        <RouterLink to="/">Home</RouterLink>
+        <RouterLink to="/theme/">Theme</RouterLink>
         <a href="https://github.com/haova/rulable">GitHub</a>
       </nav>
     </div>

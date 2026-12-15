@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSkeletonFont } from '../examples/showcase/font';
+import { buildSkeletonFont } from '../showcase/utils/font';
 
 describe('buildSkeletonFont', () => {
   it('builds a valid OTF binary buffer containing extracted glyphs', () => {

@@ -1,0 +1,206 @@
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--type-sans);
+  color: var(--color-ink);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 9px,
+      color-mix(in srgb, var(--color-wood-dark) 30%, transparent) 9px 10px
+    ),
+    linear-gradient(180deg, var(--color-wood), var(--color-wood-dark));
+  transition: background-color 300ms ease;
+}
+
+.desk {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--spacing-md);
+}
+
+.unit {
+  width: min(34rem, 100%);
+  padding: var(--spacing-lg);
+  display: grid;
+  gap: var(--spacing-lg);
+  border-radius: var(--radius-panel);
+  background: var(--gradient-panel);
+  margin-bottom: 14px;
+  box-shadow:
+    var(--shadow-edge-top), var(--shadow-edge), var(--shadow-float),
+    var(--shadow-rim);
+}
+
+.unit-head,
+.unit-foot,
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+.unit-head h1 {
+  margin: 0;
+  width: 11rem;
+  height: 1.4rem;
+  background: var(--logo) no-repeat left center / contain;
+}
+
+.unit-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-engrave);
+  text-shadow: 0 1px 0 var(--color-glint);
+}
+
+.screen {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-key);
+  font-family: var(--type-mono);
+  background: var(--gradient-screen);
+  color: var(--color-screen-ink);
+  box-shadow: var(--shadow-pressed), var(--shadow-glint);
+}
+
+.screen .unit-label {
+  color: var(--color-screen-ink);
+  text-shadow: none;
+  opacity: 0.7;
+}
+
+.freq {
+  font-size: 3rem;
+  line-height: 1;
+  text-shadow: 0 0 12px var(--color-screen-ink);
+}
+
+.mode {
+  margin-left: auto;
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+}
+
+.knob-group {
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing-sm);
+}
+
+.knob {
+  --angle: 0deg;
+  position: relative;
+  width: 5.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  background: var(--gradient-ring);
+  box-shadow: var(--shadow-knob), var(--shadow-contact), var(--shadow-rim);
+}
+
+.knob::before {
+  content: '';
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  background: var(--gradient-cap);
+  box-shadow: var(--shadow-glint);
+}
+
+.knob-dial {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--angle));
+}
+
+.knob-dial::after {
+  content: '';
+  position: absolute;
+  top: 16%;
+  left: 50%;
+  width: 0.28rem;
+  height: 22%;
+  margin-left: -0.14rem;
+  border-radius: 1rem;
+  background: var(--color-led);
+  box-shadow: var(--shadow-glow);
+}
+
+.knob:active {
+  cursor: grabbing;
+}
+
+.knob:focus-visible,
+.key:focus-visible,
+.power:focus-visible {
+  outline: 2px solid var(--color-led);
+  outline-offset: 3px;
+}
+
+.keys {
+  display: grid;
+  gap: var(--spacing-sm);
+}
+
+.key {
+  padding: 0.55rem 1.1rem;
+  border: 0;
+  border-radius: var(--radius-key);
+  font: inherit;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  cursor: pointer;
+  background: var(--gradient-key);
+  box-shadow: var(--shadow-key), var(--shadow-contact), var(--shadow-rim);
+  transition:
+    box-shadow 120ms ease,
+    transform 120ms ease;
+}
+
+.key:active,
+.key[aria-pressed='true'] {
+  transform: translateY(1px);
+  background: var(--gradient-key-down);
+  box-shadow: var(--shadow-dent), var(--shadow-glint);
+}
+
+.power {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.led {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--gradient-led-off);
+  box-shadow: var(--shadow-pressed), var(--shadow-glint);
+  transition: background 200ms ease;
+}
+
+.power[aria-pressed='true'] .led {
+  background: var(--gradient-led-on);
+  box-shadow: var(--shadow-glow), var(--shadow-glint);
+}
+
+.unit[data-off] .screen {
+  filter: brightness(0.25);
+}

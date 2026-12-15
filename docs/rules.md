@@ -108,6 +108,31 @@ shadow('8px', '$.color.ink', { angle: 'top-left', altitude: 0, diffusion: 0 });
 shadow('4px', '$.color.ink', 'top', { inset: true, spread: -1 });
 ```
 
+### `gradient(stops, options?)`
+
+Builds a CSS `linear-gradient`, `radial-gradient`, or `conic-gradient` string.
+
+- `stops`: at least two entries. Each is a color, or `[color, position]` where `position` is a number (`0`–`1`, converted to `%`) or any CSS length/percentage string. Colors may be refs or nested rules.
+- `options`: `{ type?, angle?, at?, shape?, space? }`.
+  - `type`: `'linear'` (default), `'radial'`, or `'conic'`.
+  - `angle`: number (degrees) or string. Linear direction (e.g. `135`, `'to right'`) or conic `from` angle. Ignored for radial.
+  - `at`: center position for `radial` and `conic` (e.g. `'30% 30%'`).
+  - `shape`: `'circle' | 'ellipse'` for `radial`.
+  - `space`: interpolation color space, `'oklch'` (default), `'srgb'`, or `'none'` to omit the `in ...` clause.
+
+```ts
+gradient(['$.color.panel-hi', ['$.color.panel', 0.4], '$.color.panel-lo'], {
+  angle: 180,
+});
+// 'linear-gradient(180deg in oklch, #f4f5f7, #d8dadd 40%, #aeb2b8)'
+
+gradient(['$.color.bg', ['$.color.accent', 0.6]], {
+  type: 'radial',
+  shape: 'circle',
+  at: '30% 30%',
+});
+```
+
 ---
 
 ## SVG

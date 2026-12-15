@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HF-80 Receiver</title>
+  </head>
+  <body>
+    <main class="desk">
+      <section class="unit" aria-label="HF-80 stereo receiver">
+        <header class="unit-head">
+          <h1 aria-label="Rulable HF-80"></h1>
+          <button id="theme-toggle" type="button" class="key">Dark</button>
+        </header>
+
+        <div class="screen" aria-live="polite">
+          <span id="freq" class="freq">98.5</span>
+          <span class="unit-label">MHz FM</span>
+          <span id="mode" class="mode">TUNER</span>
+        </div>
+
+        <div class="controls">
+          <label class="knob-group">
+            <span
+              class="knob"
+              id="tune"
+              data-value="0.45"
+              role="slider"
+              aria-label="Tuning"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              tabindex="0"
+              ><i class="knob-dial"></i
+            ></span>
+            <span class="unit-label">Tuning</span>
+          </label>
+          <label class="knob-group">
+            <span
+              class="knob"
+              id="volume"
+              data-value="0.6"
+              role="slider"
+              aria-label="Volume"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              tabindex="0"
+              ><i class="knob-dial"></i
+            ></span>
+            <span class="unit-label">Volume</span>
+          </label>
+
+          <div class="keys">
+            <button
+              type="button"
+              class="key"
+              data-mode="TUNER"
+              aria-pressed="true"
+            >
+              Tuner
+            </button>
+            <button
+              type="button"
+              class="key"
+              data-mode="PHONO"
+              aria-pressed="false"
+            >
+              Phono
+            </button>
+            <button
+              type="button"
+              class="key"
+              data-mode="AUX"
+              aria-pressed="false"
+            >
+              Aux
+            </button>
+          </div>
+        </div>
+
+        <footer class="unit-foot">
+          <button id="power" type="button" class="power" aria-pressed="true">
+            <span class="led" aria-hidden="true"></span>
+            <span class="unit-label">Power</span>
+          </button>
+          <span class="unit-label">Stereo · 80W per channel</span>
+        </footer>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

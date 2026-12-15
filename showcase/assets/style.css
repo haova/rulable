@@ -1,0 +1,72 @@
+.container {
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-inline: var(--spacing-medium);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-small);
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-small);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-medium);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-small);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-small);
+}
+
+@media (min-width: var(--breakpoint-mobile)) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.prose > * + * {
+  margin-top: var(--spacing-small);
+}
+
+.prose h2,
+.prose h3 {
+  margin-top: var(--spacing-large);
+}
+
+.prose ul {
+  padding-left: var(--spacing-medium);
+}
+
+.prose pre {
+  overflow-x: auto;
+  padding: var(--spacing-small);
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.prose th,
+.prose td {
+  text-align: left;
+  padding: var(--spacing-tiny) var(--spacing-small);
+}

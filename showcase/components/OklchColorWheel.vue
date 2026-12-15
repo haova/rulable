@@ -17,7 +17,7 @@ import {
   parseOklch,
   renderOklchWheel,
   wheelOffsetToOklch,
-} from './oklch';
+} from '../utils/oklch';
 
 const WHEEL_SIZE = 208;
 const WHEEL_RADIUS = WHEEL_SIZE / 2 - 1;

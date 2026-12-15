@@ -5,17 +5,24 @@ import { fileURLToPath } from 'node:url';
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url));
 export const EXAMPLES_DIR = resolve(rootDir, 'examples');
+const STANDALONE = ['showcase'];
+
+export function exampleDir(name) {
+  return STANDALONE.includes(name)
+    ? resolve(rootDir, name)
+    : resolve(EXAMPLES_DIR, name);
+}
 export const VITE_BIN = resolve(rootDir, 'node_modules/vite/bin/vite.js');
 
 export function listExamples() {
-  if (!existsSync(EXAMPLES_DIR)) return [];
-  return readdirSync(EXAMPLES_DIR, { withFileTypes: true })
-    .filter(
-      (entry) =>
-        entry.isDirectory() &&
-        existsSync(resolve(EXAMPLES_DIR, entry.name, 'index.html')),
-    )
-    .map((entry) => entry.name)
+  const nested = existsSync(EXAMPLES_DIR)
+    ? readdirSync(EXAMPLES_DIR, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name)
+    : [];
+
+  return [...nested, ...STANDALONE]
+    .filter((name) => existsSync(resolve(exampleDir(name), 'index.html')))
     .sort();
 }
 
