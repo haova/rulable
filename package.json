@@ -7,6 +7,12 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "bin": {
+    "rulable": "./dist/cli.js"
+  },
+  "engines": {
+    "node": ">=18.3"
+  },
   "exports": {
     ".": {
       "import": {
@@ -27,8 +33,8 @@
     "example": "node scripts/example.mjs",
     "site": "vite showcase",
     "format": "prettier . --write",
-    "typecheck": "tsc --noEmit",
-    "build": "tsup src/index.ts --format esm,cjs --dts --clean",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.lib.json --noEmit",
+    "build": "tsup",
     "test": "vitest run"
   },
   "repository": {
@@ -41,6 +47,7 @@
   },
   "homepage": "https://github.com/haova/rulable#readme",
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@types/opentype.js": "^1.3.10",
     "@unhead/vue": "^3.5.5",
     "@vitejs/plugin-vue": "^6.1.1",
