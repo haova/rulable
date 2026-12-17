@@ -10,6 +10,10 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('./views/ThemeView.vue'),
   },
   {
+    path: '/color/',
+    component: () => import('./views/ColorView.vue'),
+  },
+  {
     path: '/docs/:name/',
     component: () => import('./views/DocView.vue'),
   },

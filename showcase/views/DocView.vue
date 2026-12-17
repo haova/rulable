@@ -21,7 +21,8 @@ const raw = computed(() => docs[`../../docs/${name.value}.md`] ?? '');
 const html = computed(() => (raw.value ? renderMarkdown(raw.value) : ''));
 
 useHead({
-  title: () => (name.value ? `${name.value} · Docs · Rulable` : 'Docs · Rulable'),
+  title: () =>
+    name.value ? `${name.value} · Docs · Rulable` : 'Docs · Rulable',
 });
 </script>
 
