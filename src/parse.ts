@@ -1,5 +1,5 @@
 import * as builtinRules from './rules';
-import { isPlainObject } from './utils';
+import { deepMerge, isPlainObject } from './utils';
 
 export interface RulableBlock {
   path: string[];
@@ -84,21 +84,6 @@ export function extractRulableBlocks(css: string): RulableBlock[] {
   }
 
   return blocks;
-}
-
-function deepMerge(
-  target: Record<string, unknown>,
-  source: Record<string, unknown>,
-): Record<string, unknown> {
-  const out: Record<string, unknown> = { ...target };
-  for (const [key, value] of Object.entries(source)) {
-    const prev = out[key];
-    out[key] =
-      isPlainObject(prev) && isPlainObject(value)
-        ? deepMerge(prev, value)
-        : value;
-  }
-  return out;
 }
 
 function mergeAtPath(

@@ -1,12 +1,14 @@
 import type { Ref, Rule } from '../types';
+import { Value } from '../value';
 
 export type ListValue = readonly unknown[] | List;
 
-export class List {
+export class List extends Value {
   readonly items: readonly unknown[];
   readonly separator: string;
 
   constructor(items: readonly unknown[], separator = ', ') {
+    super();
     this.items = [...items];
     this.separator = separator;
   }

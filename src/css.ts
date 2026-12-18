@@ -1,8 +1,14 @@
 import { createStyle } from './core';
 import { Dimension } from './rules/dimension';
 import { isArray, isPlainObject } from './utils';
+import {
+  type SnapSteps,
+  type UtilityProps,
+  Value,
+  applySnapToString,
+} from './value';
 
-export type SnapSteps = Map<string, number>;
+export type { SnapSteps };
 
 export function parseSnap(snap?: readonly string[]): SnapSteps {
   const steps = new Map<string, number>();
@@ -19,22 +25,6 @@ export function parseSnap(snap?: readonly string[]): SnapSteps {
   return steps;
 }
 
-function applySnap(value: string, steps: SnapSteps): string {
-  if (steps.size === 0 || value.startsWith('url(')) {
-    return value;
-  }
-
-  return value.replace(
-    /(?<![\w.-])(-?\d+(?:\.\d+)?)([a-z%]+)(?![\w-])/gi,
-    (full, numStr: string, unit: string) => {
-      const step = steps.get(unit.toLowerCase());
-      if (step === undefined) return full;
-
-      return new Dimension(Number(numStr), unit).snap(step).toString(6, true);
-    },
-  );
-}
-
 export function flattenVars(
   source: Record<string, unknown> | unknown[],
   prefix: string[] = [],
@@ -44,10 +34,14 @@ export function flattenVars(
   for (const [key, value] of Object.entries(source)) {
     const next = [...prefix, key];
 
-    if (isPlainObject(value) || isArray(value)) {
+    if (value instanceof Value) {
+      if (value.role !== 'utility') {
+        out[`--${next.join('-')}`] = value.format(snapSteps);
+      }
+    } else if (isPlainObject(value) || isArray(value)) {
       flattenVars(value, next, out, snapSteps);
     } else if (value !== undefined && value !== null) {
-      out[`--${next.join('-')}`] = applySnap(String(value), snapSteps);
+      out[`--${next.join('-')}`] = applySnapToString(String(value), snapSteps);
     }
   }
 
@@ -164,32 +158,86 @@ export function replaceMediaVars(
   return onReplace ? source : out + source.slice(cursor);
 }
 
+function formatUtilityBlock(
+  className: string,
+  props: UtilityProps,
+  cssVal: string,
+): string {
+  const list = Array.isArray(props) ? props : [props];
+  const decls = list.map((prop) => `  ${prop}: ${cssVal};`).join('\n');
+  return `.${className} {\n${decls}\n}`;
+}
+
+export function toUtilities(
+  source: Record<string, unknown> | unknown[],
+  snapSteps: SnapSteps = new Map(),
+  prefix: string[] = [],
+  blocks: string[] = [],
+): string[] {
+  for (const [key, value] of Object.entries(source)) {
+    const next = [...prefix, key];
+
+    if (value instanceof Value) {
+      if (!value.utility || value.role === 'token') continue;
+
+      const cssVal =
+        value.role === 'utility'
+          ? value.format(snapSteps)
+          : `var(--${next.join('-')})`;
+
+      if (typeof value.utility === 'string' || Array.isArray(value.utility)) {
+        blocks.push(
+          formatUtilityBlock(next.join('-'), value.utility, cssVal),
+        );
+      } else {
+        const suffix = next.length > 1 ? next.slice(1).join('-') : '';
+        for (const [classPrefix, props] of Object.entries(value.utility)) {
+          const className = suffix ? `${classPrefix}-${suffix}` : classPrefix;
+          blocks.push(formatUtilityBlock(className, props, cssVal));
+        }
+      }
+    } else if (isPlainObject(value) || isArray(value)) {
+      toUtilities(value, snapSteps, next, blocks);
+    }
+  }
+
+  return blocks;
+}
+
 export function formatCSS(
   resolved: Record<string, unknown>,
   options: RulableOptions = {},
 ): string {
   const { reset = true, defaultTheme = 'light', snap, css } = options;
+  const snapSteps = parseSnap(snap);
+  const defaultTokens = isPlainObject(resolved[defaultTheme])
+    ? resolved[defaultTheme]
+    : Object.values(resolved).find(isPlainObject);
   const trimmedCss = css?.trim() ?? '';
   let extraCss = trimmedCss;
 
   if (trimmedCss) {
-    const defaultTokens = isPlainObject(resolved[defaultTheme])
-      ? resolved[defaultTheme]
-      : Object.values(resolved).find(isPlainObject);
     const mediaVars = defaultTokens
-      ? flattenVars(defaultTokens, [], {}, parseSnap(snap))
+      ? flattenVars(defaultTokens, [], {}, snapSteps)
       : {};
     extraCss = replaceMediaVars(trimmedCss, mediaVars);
   }
 
+  const utilities = defaultTokens
+    ? toUtilities(defaultTokens, snapSteps).join('\n\n')
+    : '';
+
   return [
     reset ? resetCSS() : '',
     toCSS(resolved, defaultTheme, snap),
+    utilities,
     extraCss,
   ]
     .filter(Boolean)
     .join('\n\n');
 }
+
+export const emit = formatCSS;
 
 export function rulable(
   tokens: Record<string, unknown> = {},

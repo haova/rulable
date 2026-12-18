@@ -1,4 +1,4 @@
-export { direct, inherit } from './base';
+export { direct, inherit, utility } from './base';
 export {
   WCAG_CONTRAST,
   color,
@@ -34,7 +34,7 @@ export {
   type GradientStopInput,
   type GradientType,
 } from './gradient';
-export { list } from './list';
+export { List, list, type ListValue } from './list';
 export { ratio, scale } from './scale';
 export { svg, svgText } from './svg';
 export {

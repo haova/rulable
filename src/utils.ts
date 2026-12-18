@@ -35,6 +35,23 @@ export function isPlainObject(
   return proto === Object.prototype || proto === null;
 }
 
+export function deepMerge(
+  base: Record<string, unknown>,
+  override: Record<string, unknown>,
+): Record<string, unknown> {
+  const output: Record<string, unknown> = { ...base };
+
+  for (const [key, value] of Object.entries(override)) {
+    const prev = output[key];
+    output[key] =
+      isPlainObject(prev) && isPlainObject(value)
+        ? deepMerge(prev, value)
+        : value;
+  }
+
+  return output;
+}
+
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }

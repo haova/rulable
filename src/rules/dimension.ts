@@ -1,4 +1,5 @@
 import type { Rule, StyleValue } from '../types';
+import { type SnapSteps, Value } from '../value';
 
 const DIMENSION_PATTERN = /^(-?\d+(?:\.\d+)?)([a-z%]*)$/i;
 
@@ -9,11 +10,12 @@ export interface DimensionOptions {
   snap?: number;
 }
 
-export class Dimension {
+export class Dimension extends Value {
   readonly value: number;
   readonly unit: string;
 
   constructor(value: number, unit = '') {
+    super();
     if (!Number.isFinite(value)) {
       throw new Error(`Invalid dimension value: ${value}`);
     }
@@ -67,6 +69,16 @@ export class Dimension {
   toValue(precision = 6): number | string {
     const num = this.toNumber(precision);
     return this.unit ? `${num}${this.unit}` : num;
+  }
+
+  format(snapSteps?: SnapSteps): string {
+    if (snapSteps && snapSteps.size > 0 && this.unit) {
+      const step = snapSteps.get(this.unit.toLowerCase());
+      if (step !== undefined) {
+        return this.snap(step).toString(6, true);
+      }
+    }
+    return this.toString();
   }
 
   toString(precision = 4, zeroUnit = false): string {

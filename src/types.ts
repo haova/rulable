@@ -1,3 +1,15 @@
+import type { Value } from './value';
+
+export type StyleLeaf = Value;
+
+export interface StyleGroup {
+  [key: string]: StyleNode;
+}
+
+export type StyleNode = StyleLeaf | StyleGroup | StyleNode[];
+
+export type Style = Record<string, StyleGroup>;
+
 export type Ref = `$${string}`;
 
 export type Container = Record<string, unknown> | unknown[];
