@@ -65,15 +65,21 @@ export function resetCSS(): string {
     '*, *::before, *::after {\n  box-sizing: border-box;\n}',
     'html {\n  -webkit-text-size-adjust: none;\n  text-size-adjust: none;\n}',
     'h1, h2, h3, h4, h5, h6, p, blockquote, figure, pre, dl, dd, ul, ol, hr {\n  margin: 0;\n}',
+    'ul, ol {\n  padding: 0;\n  list-style: none;\n}',
     'body {\n  margin: 0;\n  line-height: 1.5;\n  -webkit-font-smoothing: antialiased;\n}',
     'img, picture, video, canvas, svg {\n  display: block;\n  max-width: 100%;\n}',
+    'img, video {\n  height: auto;\n}',
     'button, input, select, textarea, optgroup {\n  font: inherit;\n  color: inherit;\n}',
     'button, input, select, textarea {\n  border-width: 0;\n  padding: 0;\n}',
+    'button {\n  background-color: transparent;\n  cursor: pointer;\n}',
+    'textarea {\n  resize: vertical;\n}',
+    'table {\n  border-collapse: collapse;\n}',
     'hr {\n  height: 0;\n  border-width: 0;\n}',
     'p, h1, h2, h3, h4, h5, h6 {\n  overflow-wrap: break-word;\n}',
     'h1, h2, h3, h4, h5, h6 {\n  text-wrap: balance;\n}',
     'p {\n  text-wrap: pretty;\n}',
     'a {\n  color: inherit;\n  text-decoration: none;\n}',
+    '[hidden] {\n  display: none !important;\n}',
   ].join('\n\n');
 }
 
@@ -95,7 +101,10 @@ export function toCSS(
 
   const blocks: string[] = [];
   const defaultEntry = themeVars.find(([theme]) => theme === defaultTheme);
-  const darkEntry = themeVars.find(([theme]) => theme === 'dark');
+  const darkEntry =
+    defaultTheme === 'dark'
+      ? undefined
+      : themeVars.find(([theme]) => theme === 'dark');
 
   if (defaultEntry) {
     blocks.push(`:root {\n${formatVars(defaultEntry[1])}\n}`);

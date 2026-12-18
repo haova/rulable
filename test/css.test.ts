@@ -36,6 +36,14 @@ describe('resetCSS', () => {
     expect(css).toContain(
       'a {\n  color: inherit;\n  text-decoration: none;\n}',
     );
+    expect(css).toContain('ul, ol {\n  padding: 0;\n  list-style: none;\n}');
+    expect(css).toContain('img, video {\n  height: auto;\n}');
+    expect(css).toContain(
+      'button {\n  background-color: transparent;\n  cursor: pointer;\n}',
+    );
+    expect(css).toContain('textarea {\n  resize: vertical;\n}');
+    expect(css).toContain('table {\n  border-collapse: collapse;\n}');
+    expect(css).toContain('[hidden] {\n  display: none !important;\n}');
   });
 });
 
@@ -94,6 +102,21 @@ describe('toCSS', () => {
         '}',
       ].join('\n'),
     );
+  });
+
+  it('skips prefers-color-scheme: dark media block when defaultTheme is dark', () => {
+    const css = toCSS(
+      {
+        light: { color: { surface: '#ffffff' } },
+        dark: { color: { surface: '#111111' } },
+      },
+      'dark',
+    );
+
+    expect(css).not.toContain('@media (prefers-color-scheme: dark)');
+    expect(css).toContain(':root {\n  --color-surface: #111111;\n}');
+    expect(css).toContain(":root[data-theme='light']");
+    expect(css).toContain(":root[data-theme='dark']");
   });
 
   it('supports a custom default theme and skips empty or nullish entries', () => {
