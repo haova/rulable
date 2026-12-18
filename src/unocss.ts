@@ -1,7 +1,13 @@
 // Adapter for UnoCSS
 
 import { createStyle } from './core';
-import { flattenVars, parseSnap, rulable, type RulableOptions } from './css';
+import {
+  flattenVars,
+  parseSnap,
+  replaceMediaVars,
+  rulable,
+  type RulableOptions,
+} from './css';
 import { isPlainObject } from './utils';
 
 type CodeString = {
@@ -19,26 +25,14 @@ function createMediaVarTransformer(mediaVars: Record<string, string>) {
     codeFilter: (code: string) =>
       code.includes('@media') && code.includes('var(--'),
     transform(code: CodeString) {
-      const source = code.original;
-      const mediaPattern = /@media\s+([^{]+)\{/g;
-
-      for (const match of source.matchAll(mediaPattern)) {
-        const prelude = match[1];
-        const replaced = prelude.replace(
-          /var\(\s*(--[a-zA-Z0-9_-]+)\s*\)/g,
-          (full, name: string) => mediaVars[name] ?? full,
-        );
-
-        if (replaced !== prelude) {
-          const start = match.index + match[0].indexOf(prelude);
-          code.overwrite(start, start + prelude.length, replaced);
-        }
-      }
+      replaceMediaVars(code.original, mediaVars, (start, end, value) => {
+        code.overwrite(start, end, value);
+      });
     },
   };
 }
 
-export interface PresetRulableOptions extends RulableOptions {
+export interface PresetRulableOptions extends Omit<RulableOptions, 'css'> {
   mediaVar?: boolean;
   utilities?: boolean;
 }

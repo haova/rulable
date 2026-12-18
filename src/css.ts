@@ -118,15 +118,66 @@ export interface RulableOptions {
   reset?: boolean;
   defaultTheme?: string;
   snap?: readonly string[];
+  css?: string;
+}
+
+export function replaceMediaVars(
+  source: string,
+  mediaVars: Record<string, string>,
+  onReplace?: (start: number, end: number, value: string) => void,
+): string {
+  if (!source.includes('@media') || !source.includes('var(--')) {
+    return source;
+  }
+
+  let out = '';
+  let cursor = 0;
+
+  for (const match of source.matchAll(/@media\s+([^{]+)\{/g)) {
+    const prelude = match[1];
+    const replaced = prelude.replace(
+      /var\(\s*(--[a-zA-Z0-9_-]+)\s*\)/g,
+      (full, name: string) => mediaVars[name] ?? full,
+    );
+
+    if (replaced !== prelude) {
+      const start = match.index + match[0].indexOf(prelude);
+      const end = start + prelude.length;
+      if (onReplace) {
+        onReplace(start, end, replaced);
+      } else {
+        out += source.slice(cursor, start) + replaced;
+        cursor = end;
+      }
+    }
+  }
+
+  return onReplace ? source : out + source.slice(cursor);
 }
 
 export function formatCSS(
   resolved: Record<string, unknown>,
   options: RulableOptions = {},
 ): string {
-  const { reset = true, defaultTheme = 'light', snap } = options;
+  const { reset = true, defaultTheme = 'light', snap, css } = options;
+  const trimmedCss = css?.trim() ?? '';
+  let extraCss = trimmedCss;
 
-  return [reset ? resetCSS() : '', toCSS(resolved, defaultTheme, snap)]
+  if (trimmedCss) {
+    const defaultTokens = isPlainObject(resolved[defaultTheme])
+      ? resolved[defaultTheme]
+      : Object.values(resolved).find(isPlainObject);
+    const mediaVars = defaultTokens
+      ? flattenVars(defaultTokens, [], {}, parseSnap(snap))
+      : {};
+    extraCss = replaceMediaVars(trimmedCss, mediaVars);
+  }
+
+  return [
+    reset ? resetCSS() : '',
+    toCSS(resolved, defaultTheme, snap),
+    extraCss,
+  ]
     .filter(Boolean)
     .join('\n\n');
 }

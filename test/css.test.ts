@@ -208,4 +208,51 @@ describe('rulable', () => {
     expect(css).toContain('--shadow: 5.5px 5.5px 0 #111;');
     expect(css).toContain('--hairline: 0.5px;');
   });
+
+  it('appends custom css option after theme variables', () => {
+    const css = rulable(
+      {
+        light: {
+          color: { surface: '#ffffff', ink: '#111111' },
+        },
+      },
+      {
+        reset: false,
+        css: '\nbody {\n  background: var(--color-surface);\n  color: var(--color-ink);\n}\n',
+      },
+    );
+
+    expect(css.endsWith('body {\n  background: var(--color-surface);\n  color: var(--color-ink);\n}')).toBe(true);
+    expect(css).toContain("--color-ink: #111111;\n}\n\nbody {");
+  });
+
+  it('ignores empty or whitespace-only css option', () => {
+    const plain = rulable({ light: { color: { a: '#fff' } } }, { reset: false });
+    const withBlank = rulable(
+      { light: { color: { a: '#fff' } } },
+      { reset: false, css: '   \n  ' },
+    );
+
+    expect(withBlank).toBe(plain);
+  });
+
+  it('resolves @media var(--...) inside options.css using default theme', () => {
+    const css = rulable(
+      {
+        light: {
+          breakpoint: { mobile: '40.3rem', desktop: '64rem' },
+          color: { surface: '#ffffff' },
+        },
+      },
+      {
+        reset: false,
+        snap: ['0.25rem'],
+        css: '@media (min-width: var(--breakpoint-mobile)) and (max-width: var(--breakpoint-desktop)) { .box { color: var(--color-surface); } }',
+      },
+    );
+
+    expect(css).toContain(
+      '@media (min-width: 40.25rem) and (max-width: 64rem) { .box { color: var(--color-surface); } }',
+    );
+  });
 });

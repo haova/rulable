@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 
 - Added `gradient` rule (`linear`, `radial`, `conic`; stops accept refs and nested rules; OKLCH interpolation by default).
 - Added `skeuomorphism` example (hi-fi receiver using `shadow` lighting for raised and pressed surfaces).
-- Added `rulable` CLI (`src/cli.ts`, `bin` in `package.json`, `tsup.config.ts`).
+- Added `rulable` CLI (`src/cli.ts`, `bin` in `package.json`, `tsup.config.ts`) loading `rulable.config.js`.
+- Added `css` option to `rulable(tokens, options?)` and shared `replaceMediaVars` for resolving `@media (... var(--...) ...)` across `rulable()` and `presetRulable()`.
 
 ## 1.2.1
 
