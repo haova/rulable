@@ -1,4 +1,3 @@
-import { defineConfig } from 'unocss';
 import {
   WCAG_CONTRAST,
   colorMix,
@@ -6,7 +5,6 @@ import {
   contrastColor,
   inherit,
   leading,
-  presetRulable,
   ratio,
   scale,
   surface,
@@ -14,10 +12,8 @@ import {
   tracking,
 } from '../../src/index';
 
-export default defineConfig({
-  presets: [
-    presetRulable(
-      {
+export default [
+  {
         light: {
           color: {
             bg: surface('light', 'hex', '#fbfbfa'),
@@ -100,8 +96,6 @@ export default defineConfig({
             'band-pad': '$.spacing.md',
           },
         }),
-      },
-      { snap: ['1px'] },
-    ),
-  ],
-});
+  },
+  { snap: ['1px'] },
+] as const;

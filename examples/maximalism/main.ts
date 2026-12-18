@@ -1,4 +1,4 @@
-import 'virtual:uno.css';
+import 'virtual:rulable.css';
 import './style.css';
 
 const root = document.documentElement;

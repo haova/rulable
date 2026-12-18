@@ -1,4 +1,3 @@
-import { defineConfig } from 'unocss';
 import {
   type LightSource,
   WCAG_CONTRAST,
@@ -6,7 +5,6 @@ import {
   content,
   contrastColor,
   inherit,
-  presetRulable,
   ratio,
   rotateHue,
   shadow,
@@ -33,10 +31,8 @@ function createShadows() {
   };
 }
 
-export default defineConfig({
-  presets: [
-    presetRulable(
-      {
+export default [
+  {
         light: {
           color: {
             cream: surface('light', 'hex', '#fff5e4'),
@@ -144,8 +140,6 @@ export default defineConfig({
           },
           shadow: createShadows(),
         }),
-      },
-      { snap: ['1px', '0.125rem'] },
-    ),
-  ],
-});
+  },
+  { snap: ['1px', '0.125rem'] },
+] as const;

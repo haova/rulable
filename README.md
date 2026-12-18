@@ -26,19 +26,20 @@ _A Configurable Styling Framework_
 
 ## Usage
 
-**CSS**
-
 ```bash
 npm i -D rulable
 ```
 
 ```ts
-import { inherit, ratio, rulable } from 'rulable';
+import { inherit, ratio, rulable, utility } from 'rulable';
 
 const css = rulable(
   {
     light: {
-      color: { surface: '#ffffff', primary: '#0f766e' },
+      color: {
+        surface: utility('background-color', '#ffffff'),
+        primary: '#0f766e',
+      },
       spacing: ratio('0.25rem', 2, ['sm', 'md', 'lg']),
     },
     dark: inherit('$light', {
@@ -49,7 +50,7 @@ const css = rulable(
 );
 ```
 
-Inject `css` into HTML (or write it to a `.css` file and link/import it):
+Inject `css` into HTML (or write it to a `.css` file via the `rulable` CLI):
 
 ```ts
 const style = document.createElement('style');
@@ -57,36 +58,7 @@ style.textContent = css;
 document.head.appendChild(style);
 ```
 
-Use generated variables (`--color-surface`) or switch themes via `document.documentElement.dataset.theme = 'dark'`.
-
-**UnoCSS**
-
-```bash
-npm i -D rulable unocss
-```
-
-Configure `uno.config.ts` and import `'virtual:uno.css'` in your app entry:
-
-```ts
-import { defineConfig } from 'unocss';
-import { presetRulable } from 'rulable';
-
-export default defineConfig({
-  presets: [
-    presetRulable(
-      {
-        light: {
-          color: { surface: '#ffffff' },
-          breakpoint: { mobile: '40rem' },
-        },
-      },
-      { utilities: true }, // default: true
-    ),
-  ],
-});
-```
-
-Use generated variables (`--color-surface`), utilities (`bg-surface`, `mobile:css-[display:flex]`), or switch themes via `document.documentElement.dataset.theme = 'dark'`.
+Use generated variables (`--color-surface`), utility classes, or switch themes via `document.documentElement.dataset.theme = 'dark'`.
 
 ## Goals
 
@@ -175,16 +147,17 @@ A `$` reference resolves to the target's computed value (not its rule), evaluate
 
 ## Utilities
 
-When `utilities` is enabled (default `true`), `presetRulable` generates utility classes and responsive variants from the default theme:
+Use `utility(spec, target, role?)` to emit utility classes directly from `defaultTheme` tokens:
 
-| Class                    | Output                                     | Notes                |
-| ------------------------ | ------------------------------------------ | -------------------- |
-| `bg-<color.name>`        | `background-color: var(--color-<name>);`   | From `<theme>.color` |
-| `text-<color.name>`      | `color: var(--color-<name>);`              | From `<theme>.color` |
-| `border-<color.name>`    | `border-color: var(--color-<name>);`       | From `<theme>.color` |
-| `outline-<color.name>`   | `outline-color: var(--color-<name>);`      | From `<theme>.color` |
-| `css-[<prop>:<value>]`   | `<prop>: <value>;`                         |                      |
-| `<breakpoint>:<utility>` | `@media (min-width: <breakpoint>) { ... }` |                      |
+```ts
+color: {
+  primary: utility('color', '#0f766e'),
+},
+spacing: utility(
+  { p: 'padding', px: ['padding-left', 'padding-right'] },
+  ratio('0.5rem', 2, ['sm', 'md']),
+),
+```
 
 ## Custom Rules
 

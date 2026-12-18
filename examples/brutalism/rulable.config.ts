@@ -1,19 +1,16 @@
-import { defineConfig } from 'unocss';
 import {
   WCAG_CONTRAST,
   colorMix,
   content,
   contrastColor,
   inherit,
-  presetRulable,
   ratio,
   surface,
   svgText,
 } from '../../src/index';
 
-export default defineConfig({
-  presets: [
-    presetRulable({
+export default [
+  {
       light: {
         color: {
           bg: surface('light', 'hex', '#f2f2ee'),
@@ -87,6 +84,5 @@ export default defineConfig({
           'on-ink': '$.color.bg',
         },
       }),
-    }),
-  ],
-});
+  },
+] as const;

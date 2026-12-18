@@ -50,54 +50,6 @@ Inject `css` into `<style>` or write it to a `.css` file.
 
 ---
 
-## UnoCSS
-
-Install `rulable` and `unocss`:
-
-```bash
-npm i -D rulable unocss
-```
-
-Configure `uno.config.ts`:
-
-```ts
-import { defineConfig } from 'unocss';
-import { presetRulable } from 'rulable';
-
-export default defineConfig({
-  presets: [
-    presetRulable(
-      {
-        light: {
-          color: { surface: '#ffffff', primary: '#0f766e' },
-          breakpoint: { tablet: '44rem', desktop: '64rem' },
-        },
-      },
-      {
-        reset: true,
-        defaultTheme: 'light',
-        snap: ['1px'],
-        utilities: true,
-        mediaVar: true,
-      },
-    ),
-  ],
-});
-```
-
-Import `'virtual:uno.css'` in your app entry.
-
-### `PresetRulableOptions`
-
-Extends `RulableOptions` with:
-
-| Option      | Type      | Default | Description                                                          |
-| ----------- | --------- | ------- | -------------------------------------------------------------------- |
-| `utilities` | `boolean` | `true`  | Enables color utilities, `css-[...]`, and `<breakpoint>:*` variants. |
-| `mediaVar`  | `boolean` | `true`  | Replaces `var(--...)` inside `@media (...)` preludes at build time.  |
-
----
-
 ## Themes & Switching
 
 Every top-level key in the config object is treated as a theme and emitted as custom properties:

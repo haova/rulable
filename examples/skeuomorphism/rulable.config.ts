@@ -1,4 +1,3 @@
-import { defineConfig } from 'unocss';
 import {
   type LightSource,
   colorMix,
@@ -6,7 +5,6 @@ import {
   inherit,
   list,
   opacity,
-  presetRulable,
   ratio,
   shadow,
   svgText,
@@ -78,9 +76,8 @@ const logo = () =>
     letterSpacing: 0.5,
   });
 
-export default defineConfig({
-  presets: [
-    presetRulable({
+export default [
+  {
       light: {
         color: {
           wood: '#7b4b29',
@@ -131,6 +128,5 @@ export default defineConfig({
         gradient: createGradients(),
         shadow: createShadows(),
       }),
-    }),
-  ],
-});
+  },
+] as const;

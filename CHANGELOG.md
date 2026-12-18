@@ -8,6 +8,7 @@
 - Added `css` option to `rulable(tokens, options?)` and shared `replaceMediaVars` for resolving `@media (... var(--...) ...)` across `rulable()` and `presetRulable()`.
 - Added `@rulable` CSS block parser (`src/parse.ts`: `parse()`, `extractRulableBlocks()`) supporting dot-path blocks, nested rules, `/* ... */` and `// ...` comments, and custom rules.
 - Fixed `toCSS()` to skip the redundant `@media (prefers-color-scheme: dark)` block when `defaultTheme` is `'dark'`.
+- Removed `presetRulable` and `unocss` dependency; added built-in `Value` base class, relationship-based `compose()`, and `utility()` class generation.
 
 ## 1.2.1
 

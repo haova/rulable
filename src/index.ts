@@ -11,7 +11,6 @@ export {
   type StyleLeaf,
   type StyleNode,
 } from './types';
-export { presetRulable, type PresetRulableOptions } from './unocss';
 export {
   ScalarValue,
   Value,
