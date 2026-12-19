@@ -1,4 +1,4 @@
-export { direct, inherit, utility } from './base';
+export { direct, utility } from './base';
 export {
   WCAG_CONTRAST,
   color,

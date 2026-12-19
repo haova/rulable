@@ -1,14 +1,14 @@
 import type { Value } from './value';
 
-export type StyleLeaf = Value;
+export type Config = Record<string, Record<string, unknown>>;
 
-export interface StyleGroup {
-  [key: string]: StyleNode;
+export interface ResolveOptions {
+  defaultTheme?: string;
 }
 
-export type StyleNode = StyleLeaf | StyleGroup | StyleNode[];
+export type Style = Record<string, Value>;
 
-export type Style = Record<string, StyleGroup>;
+export type Theme = Record<string, Style>;
 
 export type Ref = `$${string}`;
 

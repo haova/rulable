@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inherit, ratio, scale } from '../src/rules';
+import { ratio, scale } from '../src/rules';
 import { breakdown, resolve, sort } from '../src/resolve';
 import type { Container, Rule } from '../src/types';
 
@@ -120,119 +120,120 @@ describe('breakdown & sort', () => {
     expect(new Set(sorted).size).toBe(sorted.length);
   });
 
-  it('throws on circular and missing references', () => {
+  it('throws on circular, missing references, and non-object themes', () => {
     expect(() =>
       resolve({
-        a: '$b',
-        b: '$a',
+        theme: {
+          a: '$.b',
+          b: '$.a',
+        },
       }),
     ).toThrow(/Circular reference/);
 
     expect(() =>
       resolve({
-        a: '$a',
+        theme: {
+          a: '$.a',
+        },
       }),
     ).toThrow(/Circular reference/);
 
     expect(() =>
       resolve({
-        a: mockRule((v: string) => v, '$b'),
-        b: mockRule((v: string) => v, '$a'),
+        theme: {
+          a: mockRule((v: string) => v, '$.b'),
+          b: mockRule((v: string) => v, '$.a'),
+        },
       }),
     ).toThrow(/Circular reference/);
 
     expect(() =>
       resolve({
-        a: '$missing',
+        theme: {
+          a: '$missing',
+        },
       }),
     ).toThrow(/Missing reference/);
+
+    expect(() =>
+      resolve({
+        bad: '$a',
+      }),
+    ).toThrow('Theme "bad" must be an object');
   });
 });
 
 describe('resolve values', () => {
-  it('resolves direct values, refs, nested args, arrays, and children', () => {
+  it('resolves direct values, refs, nested args, arrays, and children into flat Theme', () => {
     const offset = (anchor: string, delta: number) =>
       mockRule((a: string, d: number) => `${a}:${d}`, anchor, delta);
 
     const result = resolve({
-      ref: '$obj.surface',
-      base: 'BASE',
-      primitive: 4,
-      obj: {
-        surface: '#fff',
-        nested: { a: 1 },
-      },
       light: {
+        ref: '$.obj.surface',
+        base: 'BASE',
+        primitive: 4,
+        obj: {
+          surface: '#fff',
+          nested: { a: 1 },
+        },
         color: {
           accent: '$.color.primary',
           primary: offset('$.color.surface', 0.35),
           surface: '#ffffff',
         },
+        arr: ['a', mockRule((v: number) => v * 2, 3)],
+        nestedRule: mockRule(
+          (v: string) => `${v}!`,
+          mockRule((v: string) => v.toUpperCase(), 'nested'),
+        ),
+        objArgRule: mockRule((v: { x: number }) => v.x + 1, {
+          x: mockRule((n: number) => n, 1),
+        } as unknown as { x: number }),
+        withObjChildren: withChildren('$.base', {
+          child: 1,
+          sub: mockRule((v: number) => v, 2),
+        }),
+        withArrChildren: withChildren('$.base', [
+          'x',
+          mockRule((v: string) => v, 'y'),
+        ]),
       },
       dark: {
         color: {
           primary: '$light.color.primary',
         },
       },
-      arr: ['a', mockRule((v: number) => v * 2, 3)],
-      nestedRule: mockRule(
-        (v: string) => `${v}!`,
-        mockRule((v: string) => v.toUpperCase(), 'nested'),
-      ),
-      objArgRule: mockRule((v: { x: number }) => v.x + 1, {
-        x: mockRule((n: number) => n, 1),
-      } as unknown as { x: number }),
-      withObjChildren: withChildren('$base', {
-        child: 1,
-        sub: mockRule((v: number) => v, 2),
-      }),
-      withArrChildren: withChildren('$base', [
-        'x',
-        mockRule((v: string) => v, 'y'),
-      ]),
     });
 
-    expect(result).toEqual({
-      ref: '#fff',
-      base: 'BASE',
-      primitive: 4,
-      obj: {
-        surface: '#fff',
-        nested: { a: 1 },
-      },
-      light: {
-        color: {
-          accent: '#ffffff:0.35',
-          primary: '#ffffff:0.35',
-          surface: '#ffffff',
-        },
-      },
-      dark: {
-        color: {
-          primary: '#ffffff:0.35',
-        },
-      },
-      arr: ['a', 6],
-      nestedRule: 'NESTED!',
-      objArgRule: 2,
-      withObjChildren: {
-        base: 'BASE',
-        children: { child: 1, sub: 2 },
-      },
-      withArrChildren: {
-        base: 'BASE',
-        children: ['x', 'y'],
-      },
-    });
+    expect(String(result.light.ref)).toBe('#fff');
+    expect(String(result.light.base)).toBe('BASE');
+    expect(String(result.light.primitive)).toBe('4');
+    expect(String(result.light['obj.surface'])).toBe('#fff');
+    expect(String(result.light['obj.nested.a'])).toBe('1');
+    expect(String(result.light['color.accent'])).toBe('#ffffff:0.35');
+    expect(String(result.light['color.primary'])).toBe('#ffffff:0.35');
+    expect(String(result.light['color.surface'])).toBe('#ffffff');
+    expect(String(result.dark['color.primary'])).toBe('#ffffff:0.35');
+    expect(String(result.light['arr.0'])).toBe('a');
+    expect(String(result.light['arr.1'])).toBe('6');
+    expect(String(result.light.nestedRule)).toBe('NESTED!');
+    expect(String(result.light.objArgRule)).toBe('2');
+    expect(String(result.light['withObjChildren.base'])).toBe('BASE');
+    expect(String(result.light['withObjChildren.children.child'])).toBe('1');
+    expect(String(result.light['withObjChildren.children.sub'])).toBe('2');
+    expect(String(result.light['withArrChildren.base'])).toBe('BASE');
+    expect(String(result.light['withArrChildren.children.0'])).toBe('x');
+    expect(String(result.light['withArrChildren.children.1'])).toBe('y');
   });
 
-  it('resolves inherit by deep-merging overrides even when declared before target', () => {
+  it('inherits missing entries from defaultTheme even when declared before target', () => {
     const result = resolve({
-      dark: inherit('$light', {
+      dark: {
         color: {
           surface: '#111111',
         },
-      }),
+      },
       light: {
         color: {
           surface: '#ffffff',
@@ -244,26 +245,12 @@ describe('resolve values', () => {
       },
     });
 
-    expect(result).toEqual({
-      dark: {
-        color: {
-          surface: '#111111',
-          content: '#222222',
-        },
-        spacing: {
-          base: 4,
-        },
-      },
-      light: {
-        color: {
-          surface: '#ffffff',
-          content: '#222222',
-        },
-        spacing: {
-          base: 4,
-        },
-      },
-    });
+    expect(String(result.dark['color.surface'])).toBe('#111111');
+    expect(String(result.dark['color.content'])).toBe('#222222');
+    expect(String(result.dark['spacing.base'])).toBe('4');
+    expect(String(result.light['color.surface'])).toBe('#ffffff');
+    expect(String(result.light['color.content'])).toBe('#222222');
+    expect(String(result.light['spacing.base'])).toBe('4');
   });
 
   it('resolves scale with numeric count and named steps', () => {
@@ -278,16 +265,17 @@ describe('resolve values', () => {
       },
     });
 
-    expect(result).toEqual({
-      theme: {
-        base: '4px',
-        step: 4,
-        numeric: ['4px', '8px', '12px', '16px'],
-        named: { sm: '4px', md: '8px', lg: '12px' },
-        refSm: '4px',
-        refLg: '12px',
-      },
-    });
+    expect(String(result.theme.base)).toBe('4px');
+    expect(String(result.theme.step)).toBe('4');
+    expect(String(result.theme['numeric.0'])).toBe('4px');
+    expect(String(result.theme['numeric.1'])).toBe('8px');
+    expect(String(result.theme['numeric.2'])).toBe('12px');
+    expect(String(result.theme['numeric.3'])).toBe('16px');
+    expect(String(result.theme['named.sm'])).toBe('4px');
+    expect(String(result.theme['named.md'])).toBe('8px');
+    expect(String(result.theme['named.lg'])).toBe('12px');
+    expect(String(result.theme.refSm)).toBe('4px');
+    expect(String(result.theme.refLg)).toBe('12px');
   });
 
   it('resolves ratio with numeric count and named steps', () => {
@@ -302,15 +290,16 @@ describe('resolve values', () => {
       },
     });
 
-    expect(result).toEqual({
-      theme: {
-        base: '1rem',
-        factor: 2,
-        numeric: ['1rem', '2rem', '4rem', '8rem'],
-        named: { tiny: '1rem', small: '2rem', medium: '4rem' },
-        refSmall: '2rem',
-        refMedium: '4rem',
-      },
-    });
+    expect(String(result.theme.base)).toBe('1rem');
+    expect(String(result.theme.factor)).toBe('2');
+    expect(String(result.theme['numeric.0'])).toBe('1rem');
+    expect(String(result.theme['numeric.1'])).toBe('2rem');
+    expect(String(result.theme['numeric.2'])).toBe('4rem');
+    expect(String(result.theme['numeric.3'])).toBe('8rem');
+    expect(String(result.theme['named.tiny'])).toBe('1rem');
+    expect(String(result.theme['named.small'])).toBe('2rem');
+    expect(String(result.theme['named.medium'])).toBe('4rem');
+    expect(String(result.theme.refSmall)).toBe('2rem');
+    expect(String(result.theme.refMedium)).toBe('4rem');
   });
 });

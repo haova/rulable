@@ -45,7 +45,7 @@ describe('rulable CLI', () => {
     const dir = makeTempDir();
     writeFileSync(
       join(dir, 'rulable.config.js'),
-      `export default ({ inherit, ratio, shadow }) => [
+      `export default ({ ratio, shadow }) => [
   {
     light: {
       color: { surface: '#ffffff', ink: '#111111' },
@@ -54,9 +54,9 @@ describe('rulable CLI', () => {
         md: shadow('8px', '$.color.ink', { angle: 'top-left', altitude: 0, diffusion: 0 }),
       },
     },
-    dark: inherit('$light', {
+    dark: {
       color: { surface: '#09090b', ink: '#f4f4f5' },
-    }),
+    },
   },
   {
     reset: false,

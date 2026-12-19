@@ -8,7 +8,6 @@ import {
   createStyle,
   dimension,
   emit,
-  inherit,
   list,
   ratio,
   rulable,
@@ -25,18 +24,15 @@ describe('Value & Style normalization', () => {
       },
     });
 
-    const color = style.light.color as Record<string, Value>;
-    const spacing = style.light.spacing as Record<string, Value>;
-
-    expect(color.bg).toBeInstanceOf(ScalarValue);
-    expect(color.bg).toBeInstanceOf(Value);
-    expect(spacing.sm).toBeInstanceOf(Dimension);
-    expect(spacing.sm).toBeInstanceOf(Value);
+    expect(style.light['color.bg']).toBeInstanceOf(ScalarValue);
+    expect(style.light['color.bg']).toBeInstanceOf(Value);
+    expect(style.light['spacing.sm']).toBeInstanceOf(Dimension);
+    expect(style.light['spacing.sm']).toBeInstanceOf(Value);
     expect(style.light.family).toBeInstanceOf(List);
     expect(style.light.family).toBeInstanceOf(Value);
   });
 
-  it('runs compose -> resolve in createStyle so inherit recomputes derived rules', () => {
+  it('inherits defaultTheme in resolve so derived rules recompute in child themes', () => {
     const style = createStyle({
       light: {
         color: {
@@ -45,18 +41,17 @@ describe('Value & Style normalization', () => {
           muted: colorMix('$.color.bg', '$.color.fg', 0.5),
         },
       },
-      dark: inherit('$light', {
+      dark: {
         color: {
           bg: '#09090b',
           fg: '#f4f4f5',
         },
-      }),
+      },
     });
 
-    const lightColor = style.light.color as Record<string, Value>;
-    const darkColor = style.dark.color as Record<string, Value>;
-
-    expect(darkColor.muted.toString()).not.toBe(lightColor.muted.toString());
+    expect(style.dark['color.muted'].toString()).not.toBe(
+      style.light['color.muted'].toString(),
+    );
   });
 });
 

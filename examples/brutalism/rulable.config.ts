@@ -3,7 +3,6 @@ import {
   colorMix,
   content,
   contrastColor,
-  inherit,
   ratio,
   surface,
   svgText,
@@ -54,7 +53,7 @@ export default [
           letterSpacing: 0.5,
         }),
       },
-      dark: inherit('$light', {
+      dark: {
         logo: svgText('ARKIV-09', '$.color.ink', {
           strokeWidth: 1.3,
           cap: 'square',
@@ -83,6 +82,6 @@ export default [
           ),
           'on-ink': '$.color.bg',
         },
-      }),
+      },
   },
 ] as const;

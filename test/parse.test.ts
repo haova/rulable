@@ -1,55 +1,54 @@
 import { describe, expect, it } from 'vitest';
 import { rulable } from '../src/css';
-import { extractRulableBlocks, parse } from '../src/parse';
+import { extractBlocks, parse } from '../src/parse';
 
-describe('extractRulableBlocks', () => {
-  it('extracts root, theme, and dot-path blocks', () => {
+describe('extractBlocks', () => {
+  it('extracts @theme and @options blocks', () => {
     const css = `
       body { color: red; }
 
-      @rulable {
-        light { color { bg: #fff; } }
+      @options {
+        snap: [1px];
+        reset: false;
       }
 
-      @rulable light {
+      @theme light {
         spacing: 1rem;
       }
 
-      @rulable light.color {
+      @theme light.color {
         fg: #111;
       }
     `;
 
-    expect(extractRulableBlocks(css)).toEqual([
-      { path: [], body: 'light { color { bg: #fff; } }' },
-      { path: ['light'], body: 'spacing: 1rem;' },
-      { path: ['light', 'color'], body: 'fg: #111;' },
+    expect(extractBlocks(css)).toEqual([
+      { kind: 'options', body: 'snap: [1px];\n        reset: false;' },
+      { kind: 'theme', path: ['light'], body: 'spacing: 1rem;' },
+      { kind: 'theme', path: ['light', 'color'], body: 'fg: #111;' },
     ]);
   });
 
-  it('extracts @rulable blocks inside CSS comments', () => {
+  it('extracts @theme and @options blocks inside CSS comments', () => {
     const css = `
-      /* @rulable:start */
       /*
-      @rulable light {
+      @theme light {
         // comment with { brace }
         color {
           bg: #ffffff;
         }
       }
       */
-      /* @rulable:end */
     `;
 
-    const blocks = extractRulableBlocks(css);
+    const blocks = extractBlocks(css);
     expect(blocks).toHaveLength(1);
-    expect(blocks[0].path).toEqual(['light']);
+    expect(blocks[0]).toMatchObject({ kind: 'theme', path: ['light'] });
     expect(blocks[0].body).toContain('bg: #ffffff;');
   });
 
   it('ignores braces inside strings, comments, and handles unquoted URLs', () => {
     const css = `
-      @rulable light {
+      @theme light {
         note: "hello } \\" { world";
         /* { ignored } */
         // } also ignored
@@ -57,30 +56,41 @@ describe('extractRulableBlocks', () => {
       }
     `;
 
-    const blocks = extractRulableBlocks(css);
+    const blocks = extractBlocks(css);
     expect(blocks).toHaveLength(1);
-    expect(blocks[0].path).toEqual(['light']);
+    expect(blocks[0]).toMatchObject({ kind: 'theme', path: ['light'] });
     expect(blocks[0].body).toContain('url(https://example.com/a.svg)');
   });
 
-  it('ignores @rulable inside strings, non-block directives, and throws on unclosed block', () => {
+  it('validates @theme name, @options name, and unclosed blocks', () => {
     const css = `
-      .a::before { content: "@rulable light { a: 1; }"; }
-      @rulable-other { a: 1; }
-      @rulable;
+      .a::before { content: "@theme light { a: 1; }"; }
+      @theme-other { a: 1; }
+      @theme;
     `;
-    expect(extractRulableBlocks(css)).toEqual([]);
+    expect(extractBlocks(css)).toEqual([]);
 
-    expect(() => extractRulableBlocks('@rulable light { a: 1;')).toThrow(
-      'Unclosed "{" in @rulable block',
+    expect(() => extractBlocks('@theme { a: 1; }')).toThrow(
+      'Missing theme name in @theme block',
+    );
+    expect(() => extractBlocks('@options extra { reset: false; }')).toThrow(
+      'Unexpected name "extra" in @options block',
+    );
+    expect(() => extractBlocks('@theme light { a: 1;')).toThrow(
+      'Unclosed "{" in block',
     );
   });
 });
 
 describe('parse', () => {
-  it('builds a full Config from @rulable blocks and feeds into rulable()', () => {
+  it('builds Config and Options from @theme / @options blocks and feeds into rulable()', () => {
     const css = `
-      @rulable light {
+      @options {
+        reset: false;
+        snap: [1px];
+      }
+
+      @theme light {
         color {
           bg: surface(light, hex, #fbfbfa);
           fg: content(light, hex, #fbfbfa);
@@ -97,26 +107,21 @@ describe('parse', () => {
         }
       }
 
-      @rulable light.layout {
+      @theme light.layout {
         measure: 40rem;
       }
 
-      @rulable {
-        dark: inherit($light, {
-          color: {
-            bg: #09090b,
-          },
-        });
+      @theme dark {
+        color.bg: #09090b;
       }
     `;
 
-    const config = parse(css);
+    const { config, options } = parse(css);
     expect(config.light).toBeDefined();
-    expect((config.light as Record<string, unknown>).layout).toEqual({
-      measure: '40rem',
-    });
+    expect(config.light.layout).toEqual({ measure: '40rem' });
+    expect(options).toEqual({ reset: false, snap: ['1px'] });
 
-    const out = rulable(config, { reset: false, snap: ['1px'] });
+    const out = rulable(config, options);
     expect(out).toContain('--color-bg: #f8f8f8;');
     expect(out).toContain('--color-fg: #121211;');
     expect(out).toContain('--color-muted: #7a7a7a;');
@@ -132,12 +137,12 @@ describe('parse', () => {
 
   it('supports custom rules passed to parse()', () => {
     const css = `
-      @rulable light {
+      @theme light {
         gap: double(4px);
       }
     `;
 
-    const config = parse(css, {
+    const { config } = parse(css, {
       double: (val: string) => `calc(${val} * 2)`,
     });
 

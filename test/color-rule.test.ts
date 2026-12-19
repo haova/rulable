@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { toCSS } from '../src/css';
 import { resolve } from '../src/resolve';
-import { inherit } from '../src/rules/base';
+import { ScalarValue } from '../src/value';
 import {
   Color,
   WCAG_CONTRAST,
@@ -26,7 +26,7 @@ describe('color rule', () => {
       },
     }) as Record<string, Record<string, unknown>>;
 
-    expect(result.theme.hexToOklch).toBeInstanceOf(Color);
+    expect((result.theme.hexToOklch as ScalarValue).raw).toBeInstanceOf(Color);
     expect(String(result.theme.hexToOklch)).toBe(
       'oklch(0.7845 0.1325 181.912)',
     );
@@ -43,13 +43,13 @@ describe('color rule', () => {
         accent: color('$.base', '$.format'),
         rule: color('transparent'),
       },
-      dark: inherit('$light', {}),
-    }) as Record<string, Record<string, unknown>>;
+      dark: {},
+    });
 
     expect(String(result.light.accent)).toBe('rgb(15 118 110)');
-    expect(result.light.rule).toBe('transparent');
+    expect(String(result.light.rule)).toBe('transparent');
     expect(String(result.dark.accent)).toBe('rgb(15 118 110)');
-    expect(result.dark.rule).toBe('transparent');
+    expect(String(result.dark.rule)).toBe('transparent');
   });
 
   it('falls back to oklch when format is invalid', () => {
@@ -59,7 +59,7 @@ describe('color rule', () => {
       },
     }) as Record<string, Record<string, unknown>>;
 
-    expect(result.theme.primary).toBeInstanceOf(Color);
+    expect((result.theme.primary as ScalarValue).raw).toBeInstanceOf(Color);
     expect(String(result.theme.primary)).toBe('oklch(0.628 0.2577 29.2339)');
   });
 
@@ -97,19 +97,19 @@ describe('color rule', () => {
         rotated: rotateHue('#e6226b', 180),
         triad: harmony('#e6226b', 'triadic', ['a', 'b']),
       },
-    }) as { light: Record<string, any> };
+    });
 
-    expect(result.light.mixed).toBeInstanceOf(Color);
-    expect(result.light.readable).toBeInstanceOf(Color);
-    expect(result.light.rotated).toBeInstanceOf(Color);
-    expect(result.light.triad.a).toBeInstanceOf(Color);
-    expect(result.light.triad.b).toBeInstanceOf(Color);
+    expect((result.light.mixed as ScalarValue).raw).toBeInstanceOf(Color);
+    expect((result.light.readable as ScalarValue).raw).toBeInstanceOf(Color);
+    expect((result.light.rotated as ScalarValue).raw).toBeInstanceOf(Color);
+    expect((result.light['triad.a'] as ScalarValue).raw).toBeInstanceOf(Color);
+    expect((result.light['triad.b'] as ScalarValue).raw).toBeInstanceOf(Color);
 
     const css = toCSS(result);
     expect(css).toContain('--bg: #ffffff;');
     expect(css).toContain('--fg: #121212;');
     expect(css).toContain(`--mixed: ${result.light.mixed};`);
-    expect(css).toContain(`--triad-a: ${result.light.triad.a};`);
+    expect(css).toContain(`--triad-a: ${result.light['triad.a']};`);
   });
 
   it('resolves opacity with hex, rgb, rgba, oklch formats and $ references', () => {
@@ -126,12 +126,12 @@ describe('color rule', () => {
       },
     }) as { light: Record<string, unknown> };
 
-    expect(result.light.hex).toBeInstanceOf(Color);
+    expect((result.light.hex as ScalarValue).raw).toBeInstanceOf(Color);
     expect(String(result.light.hex)).toBe('#33669980');
     expect(String(result.light.rgb)).toBe('rgb(51 102 153 / 0.25)');
     expect(String(result.light.rgba)).toBe('rgba(51, 102, 153, 0.5)');
     expect(String(result.light.oklch)).toMatch(/^oklch\(.+ \/ 0\.4\)$/);
     expect(String(result.light.clamped)).toBe('#336699');
-    expect(result.light.passthrough).toBe('transparent');
+    expect(String(result.light.passthrough)).toBe('transparent');
   });
 });

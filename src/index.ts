@@ -1,15 +1,14 @@
 export * from './rules';
-export { compose } from './compose';
 export { createStyle } from './core';
 export { emit, rulable, type RulableOptions } from './css';
-export { parse } from './parse';
+export { parse, type ParseResult } from './parse';
 export { resolve } from './resolve';
 export {
+  type Config,
+  type ResolveOptions,
   type Rule,
   type Style,
-  type StyleGroup,
-  type StyleLeaf,
-  type StyleNode,
+  type Theme,
 } from './types';
 export {
   ScalarValue,

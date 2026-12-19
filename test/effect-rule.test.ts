@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { toCSS } from '../src/css';
 import { resolve } from '../src/resolve';
-import { inherit, opacity, shadow } from '../src/rules';
+import { opacity, shadow } from '../src/rules';
 
 describe('shadow rule', () => {
   it('computes box-shadow using default light (angle 105, altitude 45, diffusion 0.5)', () => {
@@ -19,7 +19,7 @@ describe('shadow rule', () => {
       (offset * Math.sin((105 * Math.PI) / 180)).toFixed(4),
     );
 
-    expect(result.light.elevation).toBe(
+    expect(String(result.light.elevation)).toBe(
       `${expectedX}px ${expectedY}px 5px rgb(0 0 0 / 0.16)`,
     );
   });
@@ -39,16 +39,16 @@ describe('shadow rule', () => {
       },
     }) as Record<string, Record<string, unknown>>;
 
-    expect(result.theme.top).toBe('0 8px 0 #000');
+    expect(String(result.theme.top)).toBe('0 8px 0 #000');
 
     const d = Number((4 * Math.SQRT1_2).toFixed(4));
-    expect(result.theme.brutal).toBe(`${d}px ${d}px 0 #111`);
+    expect(String(result.theme.brutal)).toBe(`${d}px ${d}px 0 #111`);
 
-    expect(result.theme.glow).toBe('0 0 6px #0ff');
-    expect(result.theme.tuple).toBe('10px 0 5px #000');
+    expect(String(result.theme.glow)).toBe('0 0 6px #0ff');
+    expect(String(result.theme.tuple)).toBe('10px 0 5px #000');
 
     const y = Number((10 * Math.cos((45 * Math.PI) / 180)).toFixed(4));
-    expect(result.theme.angleOnly).toBe(`0 ${y}px 5px #000`);
+    expect(String(result.theme.angleOnly)).toBe(`0 ${y}px 5px #000`);
   });
 
   it('supports rem units, numeric elevation, inset, and spread', () => {
@@ -73,9 +73,9 @@ describe('shadow rule', () => {
       },
     }) as Record<string, Record<string, unknown>>;
 
-    expect(result.theme.rem).toBe('0 1rem 0.5rem #000');
-    expect(result.theme.numeric).toBe('0 10px 0 #000');
-    expect(result.theme.pressed).toBe('inset 0 4px 1px -1px #000');
+    expect(String(result.theme.rem)).toBe('0 1rem 0.5rem #000');
+    expect(String(result.theme.numeric)).toBe('0 10px 0 #000');
+    expect(String(result.theme.pressed)).toBe('inset 0 4px 1px -1px #000');
   });
 
   it('throws on percentage elevation', () => {
@@ -103,18 +103,18 @@ describe('shadow rule', () => {
           md: shadow('8px', opacity('$.color.ink', 0.2), '$light.lightSource'),
         },
       },
-      dark: inherit('$light', {
+      dark: {
         color: {
           ink: '#ffffff',
         },
         shadow: {
           md: shadow('8px', opacity('$.color.ink', 0.2), '$light.lightSource'),
         },
-      }),
-    }) as Record<string, Record<string, Record<string, unknown>>>;
+      },
+    });
 
-    expect(resolved.light.shadow.md).toBe('0 8px 4px #11111133');
-    expect(resolved.dark.shadow.md).toBe('0 8px 4px #ffffff33');
+    expect(String(resolved.light['shadow.md'])).toBe('0 8px 4px #11111133');
+    expect(String(resolved.dark['shadow.md'])).toBe('0 8px 4px #ffffff33');
 
     const css = toCSS(resolved);
     expect(css).toContain('--shadow-md: 0 8px 4px #11111133;');

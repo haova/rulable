@@ -4,7 +4,6 @@ import {
   colorMix,
   content,
   contrastColor,
-  inherit,
   ratio,
   rotateHue,
   shadow,
@@ -88,7 +87,7 @@ export default [
             join: 'round',
           }),
         },
-        dark: inherit('$light', {
+        dark: {
           logo: svgText('SuperFLORA', '$.color.magenta', {
             strokeWidth: 1.15,
             bulge: 1.15,
@@ -139,7 +138,7 @@ export default [
             'on-bright': '$.color.cream',
           },
           shadow: createShadows(),
-        }),
+        },
   },
   { snap: ['1px', '0.125rem'] },
 ] as const;

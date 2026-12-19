@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { toCSS } from '../src/css';
 import { resolve } from '../src/resolve';
-import { Dimension, dimension, inherit, scale, shadow } from '../src/rules';
+import { Dimension, dimension, scale, shadow } from '../src/rules';
 
 describe('dimension rule', () => {
   it('parses numbers and strings into Dimension instances', () => {
@@ -32,12 +32,13 @@ describe('dimension rule', () => {
           diffusion: 0.5,
         }),
       },
-      dark: inherit('$light', {}),
-    }) as Record<string, Record<string, unknown>>;
+      dark: {},
+    });
 
     expect(String(resolved.light.size)).toBe('8px');
-    expect(resolved.light.steps).toEqual({ sm: '8px', md: '12px' });
-    expect(resolved.light.elevation).toBe('0 8px 4px #111');
+    expect(String(resolved.light['steps.sm'])).toBe('8px');
+    expect(String(resolved.light['steps.md'])).toBe('12px');
+    expect(String(resolved.light.elevation)).toBe('0 8px 4px #111');
     expect(String(resolved.dark.size)).toBe('8px');
 
     const css = toCSS(resolved);

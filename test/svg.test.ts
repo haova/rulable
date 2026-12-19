@@ -50,8 +50,7 @@ describe('svgText', () => {
         },
       },
     });
-    const logo = (resolved as { light: { asset: { logo: string } } }).light
-      .asset.logo;
+    const logo = String(resolved.light['asset.logo']);
     expect(logo).toContain('%230f766e');
     expect(logo).toContain('%23ffffff');
   });

@@ -1,5 +1,5 @@
-import type { Ref, Rule, StyleValue } from '../types';
-import { deepMerge, isArray, isPlainObject } from '../utils';
+import type { Rule, StyleValue } from '../types';
+import { isArray, isPlainObject } from '../utils';
 import { type UtilitySpec, Value, type ValueRole } from '../value';
 
 function identity<T>(value: T): T {
@@ -35,35 +35,5 @@ export function utility<T>(
   return {
     args: [target],
     resolve: (resolved) => attach(resolved) as T,
-  };
-}
-
-const INHERIT_SYMBOL = Symbol('rulable.inherit');
-
-export type InheritRule<
-  T extends Record<string, unknown> = Record<string, unknown>,
-> = Rule<T, [T], Record<string, unknown>> & {
-  readonly [INHERIT_SYMBOL]: true;
-};
-
-export function isInherit(value: unknown): value is InheritRule {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    INHERIT_SYMBOL in value
-  );
-}
-
-export function inherit<
-  T extends Record<string, unknown> = Record<string, unknown>,
->(
-  target: Ref | T,
-  children: Record<string, unknown> = {},
-): InheritRule<T> {
-  return {
-    [INHERIT_SYMBOL]: true,
-    args: [target],
-    children,
-    resolve: (base, overrides = {}) => deepMerge(base, overrides) as T,
   };
 }

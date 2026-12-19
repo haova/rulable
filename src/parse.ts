@@ -1,12 +1,18 @@
+import type { RulableOptions } from './css';
 import * as builtinRules from './rules';
+import type { Config } from './types';
 import { deepMerge, isPlainObject } from './utils';
 
-export interface RulableBlock {
-  path: string[];
-  body: string;
+export type ParsedBlock =
+  | { kind: 'theme'; path: string[]; body: string }
+  | { kind: 'options'; body: string };
+
+export interface ParseResult {
+  config: Config;
+  options: RulableOptions;
 }
 
-const HEADER_RE = /@rulable(?:\s+([^{\n;]+?))?\s*\{/y;
+const HEADER_RE = /@(theme|options)(?:\s+([^{\n;]+?))?\s*\{/y;
 
 function skipIgnored(source: string, i: number): number {
   const ch = source[i];
@@ -44,18 +50,18 @@ function findMatching(source: string, open: number, closeChar: string): number {
     else if (source[i] === closeChar && --depth === 0) return i;
     i++;
   }
-  throw new Error(`Unclosed "${openChar}" in @rulable block`);
+  throw new Error(`Unclosed "${openChar}" in block`);
 }
 
-export function extractRulableBlocks(css: string): RulableBlock[] {
-  const blocks: RulableBlock[] = [];
+export function extractBlocks(css: string): ParsedBlock[] {
+  const blocks: ParsedBlock[] = [];
 
   for (let i = 0; i < css.length; ) {
     if (css[i] === '/' && css[i + 1] === '*') {
       const end = skipIgnored(css, i);
       const inner = css.slice(i + 2, end - 2);
-      if (inner.includes('@rulable')) {
-        blocks.push(...extractRulableBlocks(inner));
+      if (inner.includes('@theme') || inner.includes('@options')) {
+        blocks.push(...extractBlocks(inner));
       }
       i = end;
       continue;
@@ -70,12 +76,28 @@ export function extractRulableBlocks(css: string): RulableBlock[] {
     HEADER_RE.lastIndex = i;
     const match = HEADER_RE.exec(css);
     if (match) {
+      const kind = match[1] as 'theme' | 'options';
+      const rawName = match[2]?.trim() ?? '';
       const open = HEADER_RE.lastIndex - 1;
       const close = findMatching(css, open, '}');
-      const path = match[1]
-        ? match[1].split('.').map((s) => s.trim()).filter(Boolean)
-        : [];
-      blocks.push({ path, body: css.slice(open + 1, close).trim() });
+      const body = css.slice(open + 1, close).trim();
+
+      if (kind === 'theme') {
+        const path = rawName
+          .split('.')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (path.length === 0) {
+          throw new Error('Missing theme name in @theme block');
+        }
+        blocks.push({ kind: 'theme', path, body });
+      } else {
+        if (rawName) {
+          throw new Error(`Unexpected name "${rawName}" in @options block`);
+        }
+        blocks.push({ kind: 'options', body });
+      }
+
       i = close + 1;
       continue;
     }
@@ -274,13 +296,22 @@ function parseBody(
 export function parse(
   css: string,
   customRules: Record<string, unknown> = {},
-): Record<string, unknown> {
+): ParseResult {
   const scope: Record<string, unknown> = { ...builtinRules, ...customRules };
   let config: Record<string, unknown> = {};
+  let options: Record<string, unknown> = {};
 
-  for (const block of extractRulableBlocks(css)) {
-    config = mergeAtPath(config, block.path, parseBody(block.body, scope));
+  for (const block of extractBlocks(css)) {
+    const parsed = parseBody(block.body, scope);
+    if (block.kind === 'theme') {
+      config = mergeAtPath(config, block.path, parsed);
+    } else {
+      options = deepMerge(options, parsed);
+    }
   }
 
-  return config;
+  return {
+    config: config as Config,
+    options: options as RulableOptions,
+  };
 }

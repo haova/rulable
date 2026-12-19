@@ -83,6 +83,7 @@ describe('toCSS', () => {
         '@media (prefers-color-scheme: dark) {',
         '  :root:not([data-theme]) {',
         '    --color-surface: #111111;',
+        '    --color-accent: #111111;',
         '  }',
         '}',
         '',
@@ -95,10 +96,12 @@ describe('toCSS', () => {
         '',
         ":root[data-theme='dark'] {",
         '  --color-surface: #111111;',
+        '  --color-accent: #111111;',
         '}',
         '',
         ":root[data-theme='warm'] {",
         '  --color-surface: #fff7ed;',
+        '  --color-accent: #fff7ed;',
         '}',
       ].join('\n'),
     );
@@ -106,10 +109,13 @@ describe('toCSS', () => {
 
   it('skips prefers-color-scheme: dark media block when defaultTheme is dark', () => {
     const css = toCSS(
-      {
-        light: { color: { surface: '#ffffff' } },
-        dark: { color: { surface: '#111111' } },
-      },
+      resolve(
+        {
+          light: { color: { surface: '#ffffff' } },
+          dark: { color: { surface: '#111111' } },
+        },
+        { defaultTheme: 'dark' },
+      ),
       'dark',
     );
 
@@ -122,12 +128,15 @@ describe('toCSS', () => {
   it('supports a custom default theme and skips empty or nullish entries', () => {
     expect(
       toCSS(
-        {
-          empty: {},
-          brand: {
-            spacing: { base: '4px', ignored: null, missing: undefined },
+        resolve(
+          {
+            empty: {},
+            brand: {
+              spacing: { base: '4px', ignored: null, missing: undefined },
+            },
           },
-        },
+          { defaultTheme: 'brand' },
+        ),
         'brand',
       ),
     ).toBe(

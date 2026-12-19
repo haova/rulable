@@ -1,21 +1,17 @@
 import { type Plugin, defineConfig } from 'vite';
 import {
   type RulableOptions,
+  type Style,
   createStyle,
-  rulable,
+  emit,
 } from '../src/index';
-import { flattenVars, parseSnap, replaceMediaVars } from '../src/css';
-import { isPlainObject } from '../src/utils';
+import { parseSnap, replaceMediaVars, styleToVars } from '../src/css';
 
 const VIRTUAL_ID = 'virtual:rulable.css';
 const RESOLVED_VIRTUAL_ID = `\0${VIRTUAL_ID}`;
 
-function createColorUtilities(defaultTokens?: Record<string, unknown>): string {
-  const colorTokens =
-    defaultTokens && isPlainObject(defaultTokens.color)
-      ? defaultTokens.color
-      : undefined;
-  if (!colorTokens) return '';
+function createColorUtilities(defaultStyle?: Style): string {
+  if (!defaultStyle) return '';
 
   const prefixes = [
     ['bg', 'background-color'],
@@ -24,8 +20,9 @@ function createColorUtilities(defaultTokens?: Record<string, unknown>): string {
   ] as const;
 
   const blocks: string[] = [];
-  for (const key of Object.keys(flattenVars(colorTokens))) {
-    const name = key.slice(2);
+  for (const key of Object.keys(defaultStyle)) {
+    if (!key.startsWith('color.')) continue;
+    const name = key.slice('color.'.length).replace(/\./g, '-');
     for (const [prefix, prop] of prefixes) {
       blocks.push(`.${prefix}-${name} {\n  ${prop}: var(--color-${name});\n}`);
     }
@@ -38,14 +35,12 @@ function rulablePlugin(
   options: RulableOptions = {},
 ): Plugin {
   const { defaultTheme = 'light', snap } = options;
-  const style = createStyle(tokens);
-  const defaultTokens = isPlainObject(style[defaultTheme])
-    ? style[defaultTheme]
-    : Object.values(style).find(isPlainObject);
-  const mediaVars = defaultTokens
-    ? flattenVars(defaultTokens, [], {}, parseSnap(snap))
+  const style = createStyle(tokens, options);
+  const defaultStyle = style[defaultTheme] ?? Object.values(style)[0];
+  const mediaVars = defaultStyle
+    ? styleToVars(defaultStyle, parseSnap(snap))
     : {};
-  const css = [rulable(tokens, options), createColorUtilities(defaultTokens)]
+  const css = [emit(style, options), createColorUtilities(defaultStyle)]
     .filter(Boolean)
     .join('\n\n');
 

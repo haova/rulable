@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { rulable, toCSS } from '../src/css';
 import { resolve } from '../src/resolve';
-import { inherit, leading, ratio, scale, tracking } from '../src/rules';
+import { leading, ratio, scale, tracking } from '../src/rules';
 
 describe('typography rules', () => {
   it('computes leading inversely from size toward min floor', () => {
@@ -17,13 +17,15 @@ describe('typography rules', () => {
       },
     }) as Record<string, Record<string, unknown>>;
 
-    expect(result.theme.sm).toBe(Number((1.05 + 0.55 / 0.75).toFixed(6)));
-    expect(result.theme.body).toBe(1.6);
-    expect(result.theme.title).toBe(1.325);
-    expect(result.theme.hero).toBe(1.1875);
-    expect(result.theme.shorthand).toBe(1.425);
-    expect(result.theme.pxSize).toBe(1.325);
-    expect(result.theme.unitless).toBe(1.325);
+    expect(String(result.theme.sm)).toBe(
+      String(Number((1.05 + 0.55 / 0.75).toFixed(6))),
+    );
+    expect(String(result.theme.body)).toBe('1.6');
+    expect(String(result.theme.title)).toBe('1.325');
+    expect(String(result.theme.hero)).toBe('1.1875');
+    expect(String(result.theme.shorthand)).toBe('1.425');
+    expect(String(result.theme.pxSize)).toBe('1.325');
+    expect(String(result.theme.unitless)).toBe('1.325');
   });
 
   it('raises leading floor proportionally when baseTracking is positive', () => {
@@ -47,9 +49,9 @@ describe('typography rules', () => {
       },
     }) as Record<string, Record<string, unknown>>;
 
-    expect(result.theme.caps).toBe(1.1 + (1.6 - 1.1) * 0.25);
-    expect(result.theme.negative).toBe(1.1875);
-    expect(result.theme.capped).toBe(1.2);
+    expect(String(result.theme.caps)).toBe(String(1.1 + (1.6 - 1.1) * 0.25));
+    expect(String(result.theme.negative)).toBe('1.1875');
+    expect(String(result.theme.capped)).toBe('1.2');
   });
 
   it('computes tracking logarithmically relative to baseSize', () => {
@@ -64,20 +66,20 @@ describe('typography rules', () => {
       },
     }) as Record<string, Record<string, unknown>>;
 
-    expect(result.theme.sm).toBe(
+    expect(String(result.theme.sm)).toBe(
       `${Number((-0.018 * Math.log(0.75)).toFixed(6))}em`,
     );
-    expect(result.theme.body).toBe('0em');
-    expect(result.theme.title).toBe(
+    expect(String(result.theme.body)).toBe('0em');
+    expect(String(result.theme.title)).toBe(
       `${Number((-0.018 * Math.LN2).toFixed(6))}em`,
     );
-    expect(result.theme.hero).toBe(
+    expect(String(result.theme.hero)).toBe(
       `${Number((-0.018 * Math.log(4)).toFixed(6))}em`,
     );
-    expect(result.theme.shorthand).toBe(
+    expect(String(result.theme.shorthand)).toBe(
       `${Number((0.02 - 0.018 * Math.LN2).toFixed(6))}em`,
     );
-    expect(result.theme.pxSize).toBe(
+    expect(String(result.theme.pxSize)).toBe(
       `${Number((-0.018 * Math.LN2).toFixed(6))}em`,
     );
   });
@@ -93,7 +95,7 @@ describe('typography rules', () => {
           arrLeading: leading('$.type.steps'),
         },
       },
-      dark: inherit('$light', {
+      dark: {
         type: {
           leading: leading('$light.type.size', {
             base: 1.75,
@@ -105,35 +107,30 @@ describe('typography rules', () => {
             slope: '0.02em',
           }),
         },
-      }),
+      },
     };
 
-    const resolved = resolve(tokens) as Record<
-      string,
-      Record<string, Record<string, unknown>>
-    >;
+    const resolved = resolve(tokens);
 
-    expect(resolved.light.type.leading).toEqual({
-      body: 1.6,
-      title: 1.325,
-      hero: 1.1875,
-    });
-    expect(resolved.light.type.tracking).toEqual({
-      body: '0em',
-      title: `${Number((-0.02 * Math.LN2).toFixed(6))}em`,
-      hero: `${Number((-0.02 * Math.log(4)).toFixed(6))}em`,
-    });
-    expect(resolved.light.type.arrLeading).toEqual([
-      1.6,
-      Number((1.05 + 0.55 / 1.5).toFixed(6)),
-      1.325,
-    ]);
+    expect(String(resolved.light['type.leading.body'])).toBe('1.6');
+    expect(String(resolved.light['type.leading.title'])).toBe('1.325');
+    expect(String(resolved.light['type.leading.hero'])).toBe('1.1875');
+    expect(String(resolved.light['type.tracking.body'])).toBe('0em');
+    expect(String(resolved.light['type.tracking.title'])).toBe(
+      `${Number((-0.02 * Math.LN2).toFixed(6))}em`,
+    );
+    expect(String(resolved.light['type.tracking.hero'])).toBe(
+      `${Number((-0.02 * Math.log(4)).toFixed(6))}em`,
+    );
+    expect(String(resolved.light['type.arrLeading.0'])).toBe('1.6');
+    expect(String(resolved.light['type.arrLeading.1'])).toBe(
+      String(Number((1.05 + 0.55 / 1.5).toFixed(6))),
+    );
+    expect(String(resolved.light['type.arrLeading.2'])).toBe('1.325');
 
-    expect(resolved.dark.type.leading).toEqual({
-      body: 1.75,
-      title: 1.43,
-      hero: 1.27,
-    });
+    expect(String(resolved.dark['type.leading.body'])).toBe('1.75');
+    expect(String(resolved.dark['type.leading.title'])).toBe('1.43');
+    expect(String(resolved.dark['type.leading.hero'])).toBe('1.27');
 
     const css = toCSS(resolved);
     expect(css).toContain('--type-leading-body: 1.6;');
@@ -145,16 +142,22 @@ describe('typography rules', () => {
   });
 
   it('throws on invalid sizes or incompatible units', () => {
-    expect(() => resolve({ a: leading('0rem') })).toThrow(/positive/i);
-    expect(() => resolve({ a: tracking('-1rem') })).toThrow(/positive/i);
-    expect(() => resolve({ a: leading('16px', { baseSize: '100%' }) })).toThrow(
-      /incompatible/i,
+    expect(() => resolve({ theme: { a: leading('0rem') } })).toThrow(
+      /positive/i,
+    );
+    expect(() => resolve({ theme: { a: tracking('-1rem') } })).toThrow(
+      /positive/i,
     );
     expect(() =>
-      resolve({ a: tracking('2rem', { base: '1px', slope: '0.02em' }) }),
+      resolve({ theme: { a: leading('16px', { baseSize: '100%' }) } }),
     ).toThrow(/incompatible/i);
     expect(() =>
-      resolve({ a: leading('2rem', { baseTracking: '2px' }) }),
+      resolve({
+        theme: { a: tracking('2rem', { base: '1px', slope: '0.02em' }) },
+      }),
+    ).toThrow(/incompatible/i);
+    expect(() =>
+      resolve({ theme: { a: leading('2rem', { baseTracking: '2px' }) } }),
     ).toThrow(/em/i);
   });
 });

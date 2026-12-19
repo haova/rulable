@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolve } from '../src/resolve';
-import { colorMix, gradient, inherit } from '../src/rules';
+import { colorMix, gradient } from '../src/rules';
 
 describe('gradient rule', () => {
   it('builds a linear gradient in oklch by default', () => {
@@ -8,7 +8,9 @@ describe('gradient rule', () => {
       light: { g: gradient(['#111111', '#eeeeee']) },
     }) as Record<string, Record<string, unknown>>;
 
-    expect(result.light.g).toBe('linear-gradient(in oklch, #111111, #eeeeee)');
+    expect(String(result.light.g)).toBe(
+      'linear-gradient(in oklch, #111111, #eeeeee)',
+    );
   });
 
   it('supports angle, positions (0-1 or CSS), and space', () => {
@@ -20,11 +22,11 @@ describe('gradient rule', () => {
       },
     }) as Record<string, Record<string, unknown>>;
 
-    expect(result.light.a).toBe(
+    expect(String(result.light.a)).toBe(
       'linear-gradient(135deg in oklch, #000, #f00 60%, #fff 90%)',
     );
-    expect(result.light.b).toBe('linear-gradient(to right, #000, #fff)');
-    expect(result.light.c).toBe('linear-gradient(in srgb, #000, #fff)');
+    expect(String(result.light.b)).toBe('linear-gradient(to right, #000, #fff)');
+    expect(String(result.light.c)).toBe('linear-gradient(in srgb, #000, #fff)');
   });
 
   it('builds radial and conic gradients', () => {
@@ -43,10 +45,10 @@ describe('gradient rule', () => {
       },
     }) as Record<string, Record<string, unknown>>;
 
-    expect(result.light.r).toBe(
+    expect(String(result.light.r)).toBe(
       'radial-gradient(circle at 30% 30% in oklch, #fff, #000)',
     );
-    expect(result.light.c).toBe(
+    expect(String(result.light.c)).toBe(
       'conic-gradient(from 315deg at center in oklch, #fff, #000, #fff)',
     );
   });
@@ -64,12 +66,12 @@ describe('gradient rule', () => {
           { type: 'radial', at: '30% 30%' },
         ),
       },
-      dark: inherit('$light', {
+      dark: {
         color: { bg: '#000000', accent: '#00ff00', fg: '#eeeeee' },
-      }),
-    }) as Record<string, Record<string, unknown>>;
+      },
+    });
 
-    expect(result.light.g).toMatch(
+    expect(String(result.light.g)).toMatch(
       /^radial-gradient\(at 30% 30% in oklch, #111111 0%, #ff0000 60%, #[0-9a-f]{6} 100%\)$/,
     );
   });

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { toCSS } from '../src/css';
 import { resolve } from '../src/resolve';
-import { inherit } from '../src/rules/base';
 import { List, list } from '../src/rules/list';
 
 describe('list rule', () => {
@@ -28,8 +27,8 @@ describe('list rule', () => {
         family: list(['$.primary', 'sans-serif'], '$.sep'),
         inherited: list('$.raw'),
       },
-      dark: inherit('$light', {}),
-    }) as Record<string, Record<string, unknown>>;
+      dark: {},
+    });
 
     expect(String(result.light.family)).toBe('Inter, sans-serif');
     expect(String(result.light.inherited)).toBe('Georgia, serif');

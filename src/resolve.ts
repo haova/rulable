@@ -1,6 +1,7 @@
-import type { Container, Ref, Rule } from './types';
+import type { Container, Ref, ResolveOptions, Rule, Style, Theme } from './types';
 import { direct } from './rules';
-import { isArray, isPlainObject, isRef, isRule } from './utils';
+import { deepMerge, isArray, isPlainObject, isRef, isRule } from './utils';
+import { Value } from './value';
 
 export interface BreakdownEntry {
   path: string;
@@ -101,10 +102,61 @@ function buildContainer(
   );
 }
 
+function inheritDefaultTheme(
+  config: Record<string, unknown>,
+  defaultTheme = 'light',
+): Record<string, Record<string, unknown>> {
+  const base = config[defaultTheme];
+  const baseEntries = isPlainObject(base) ? base : undefined;
+  const out: Record<string, Record<string, unknown>> = {};
+
+  for (const [theme, entries] of Object.entries(config)) {
+    if (entries === undefined || entries === null) continue;
+    if (!isPlainObject(entries)) {
+      throw new Error(`Theme "${theme}" must be an object`);
+    }
+    out[theme] =
+      baseEntries && theme !== defaultTheme
+        ? deepMerge(baseEntries, entries)
+        : { ...entries };
+  }
+
+  return out;
+}
+
+function flattenStyle(prefix: string, value: unknown, out: Style): void {
+  if (value instanceof Value) {
+    out[prefix] = value;
+    return;
+  }
+  if (isArray(value)) {
+    for (let i = 0; i < value.length; i++) {
+      const item = value[i];
+      if (item !== undefined && item !== null) {
+        flattenStyle(`${prefix}.${i}`, item, out);
+      }
+    }
+    return;
+  }
+  if (isPlainObject(value)) {
+    for (const [k, v] of Object.entries(value)) {
+      if (v !== undefined && v !== null) {
+        flattenStyle(`${prefix}.${k}`, v, out);
+      }
+    }
+    return;
+  }
+  if (value !== undefined && value !== null) {
+    out[prefix] = Value.from(value);
+  }
+}
+
 export function resolve(
   input: Record<string, unknown>,
-): Record<string, unknown> {
-  const entries = sort(breakdown('$', input));
+  options: ResolveOptions = {},
+): Theme {
+  const merged = inheritDefaultTheme(input, options.defaultTheme);
+  const entries = sort(breakdown('$', merged));
   const resolved = new Map<string, unknown>();
 
   for (const { path, rule, deps } of entries) {
@@ -132,5 +184,14 @@ export function resolve(
     resolved.set(path, value);
   }
 
-  return buildContainer('$', input, resolved) as Record<string, unknown>;
+  const theme: Theme = {};
+  for (const [themeName, themeEntries] of Object.entries(merged)) {
+    const style: Style = {};
+    for (const key of Object.keys(themeEntries)) {
+      flattenStyle(key, resolved.get(`$.${themeName}.${key}`), style);
+    }
+    theme[themeName] = style;
+  }
+
+  return theme;
 }

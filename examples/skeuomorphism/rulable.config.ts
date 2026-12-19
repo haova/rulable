@@ -2,7 +2,6 @@ import {
   type LightSource,
   colorMix,
   gradient,
-  inherit,
   list,
   opacity,
   ratio,
@@ -106,7 +105,7 @@ export default [
         shadow: createShadows(),
         logo: logo(),
       },
-      dark: inherit('$light', {
+      dark: {
         logo: logo(),
         color: {
           wood: '#2c1a0e',
@@ -127,6 +126,6 @@ export default [
         },
         gradient: createGradients(),
         shadow: createShadows(),
-      }),
+      },
   },
 ] as const;

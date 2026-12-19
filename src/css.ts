@@ -1,12 +1,7 @@
 import { createStyle } from './core';
 import { Dimension } from './rules/dimension';
-import { isArray, isPlainObject } from './utils';
-import {
-  type SnapSteps,
-  type UtilityProps,
-  Value,
-  applySnapToString,
-} from './value';
+import type { Style, Theme } from './types';
+import { type SnapSteps, type UtilityProps, Value } from './value';
 
 export type { SnapSteps };
 
@@ -25,24 +20,15 @@ export function parseSnap(snap?: readonly string[]): SnapSteps {
   return steps;
 }
 
-export function flattenVars(
-  source: Record<string, unknown> | unknown[],
-  prefix: string[] = [],
-  out: Record<string, string> = {},
+export function styleToVars(
+  style: Style,
   snapSteps: SnapSteps = new Map(),
 ): Record<string, string> {
-  for (const [key, value] of Object.entries(source)) {
-    const next = [...prefix, key];
+  const out: Record<string, string> = {};
 
-    if (value instanceof Value) {
-      if (value.role !== 'utility') {
-        out[`--${next.join('-')}`] = value.format(snapSteps);
-      }
-    } else if (isPlainObject(value) || isArray(value)) {
-      flattenVars(value, next, out, snapSteps);
-    } else if (value !== undefined && value !== null) {
-      out[`--${next.join('-')}`] = applySnapToString(String(value), snapSteps);
-    }
+  for (const [namePath, value] of Object.entries(style)) {
+    if (value.role === 'utility') continue;
+    out[`--${namePath.replace(/\./g, '-')}`] = value.format(snapSteps);
   }
 
   return out;
@@ -77,19 +63,39 @@ export function resetCSS(): string {
   ].join('\n\n');
 }
 
+function diffVars(
+  vars: Record<string, string>,
+  baseVars: Record<string, string>,
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(vars)) {
+    if (baseVars[key] !== value) {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
 export function toCSS(
-  resolved: Record<string, unknown>,
+  theme: Theme,
   defaultTheme = 'light',
   snap?: readonly string[],
 ): string {
   const snapSteps = parseSnap(snap);
+  const defaultStyle = theme[defaultTheme];
+  const defaultVars = defaultStyle
+    ? styleToVars(defaultStyle, snapSteps)
+    : undefined;
   const themeVars: [string, Record<string, string>][] = [];
 
-  for (const [theme, tokens] of Object.entries(resolved)) {
-    if (!isPlainObject(tokens)) continue;
-    const vars = flattenVars(tokens, [], {}, snapSteps);
+  for (const [name, style] of Object.entries(theme)) {
+    const rawVars = styleToVars(style, snapSteps);
+    const vars =
+      name !== defaultTheme && defaultVars
+        ? diffVars(rawVars, defaultVars)
+        : rawVars;
     if (Object.keys(vars).length > 0) {
-      themeVars.push([theme, vars]);
+      themeVars.push([name, vars]);
     }
   }
 
@@ -169,35 +175,27 @@ function formatUtilityBlock(
 }
 
 export function toUtilities(
-  source: Record<string, unknown> | unknown[],
+  style: Style,
   snapSteps: SnapSteps = new Map(),
-  prefix: string[] = [],
-  blocks: string[] = [],
 ): string[] {
-  for (const [key, value] of Object.entries(source)) {
-    const next = [...prefix, key];
+  const blocks: string[] = [];
 
-    if (value instanceof Value) {
-      if (!value.utility || value.role === 'token') continue;
+  for (const [namePath, value] of Object.entries(style)) {
+    if (!value.utility || value.role === 'token') continue;
 
-      const cssVal =
-        value.role === 'utility'
-          ? value.format(snapSteps)
-          : `var(--${next.join('-')})`;
+    const parts = namePath.split('.');
+    const dashed = parts.join('-');
+    const cssVal =
+      value.role === 'utility' ? value.format(snapSteps) : `var(--${dashed})`;
 
-      if (typeof value.utility === 'string' || Array.isArray(value.utility)) {
-        blocks.push(
-          formatUtilityBlock(next.join('-'), value.utility, cssVal),
-        );
-      } else {
-        const suffix = next.length > 1 ? next.slice(1).join('-') : '';
-        for (const [classPrefix, props] of Object.entries(value.utility)) {
-          const className = suffix ? `${classPrefix}-${suffix}` : classPrefix;
-          blocks.push(formatUtilityBlock(className, props, cssVal));
-        }
+    if (typeof value.utility === 'string' || Array.isArray(value.utility)) {
+      blocks.push(formatUtilityBlock(dashed, value.utility, cssVal));
+    } else {
+      const suffix = parts.length > 1 ? parts.slice(1).join('-') : '';
+      for (const [classPrefix, props] of Object.entries(value.utility)) {
+        const className = suffix ? `${classPrefix}-${suffix}` : classPrefix;
+        blocks.push(formatUtilityBlock(className, props, cssVal));
       }
-    } else if (isPlainObject(value) || isArray(value)) {
-      toUtilities(value, snapSteps, next, blocks);
     }
   }
 
@@ -205,31 +203,27 @@ export function toUtilities(
 }
 
 export function formatCSS(
-  resolved: Record<string, unknown>,
+  theme: Theme,
   options: RulableOptions = {},
 ): string {
   const { reset = true, defaultTheme = 'light', snap, css } = options;
   const snapSteps = parseSnap(snap);
-  const defaultTokens = isPlainObject(resolved[defaultTheme])
-    ? resolved[defaultTheme]
-    : Object.values(resolved).find(isPlainObject);
+  const defaultStyle = theme[defaultTheme] ?? Object.values(theme)[0];
   const trimmedCss = css?.trim() ?? '';
   let extraCss = trimmedCss;
 
   if (trimmedCss) {
-    const mediaVars = defaultTokens
-      ? flattenVars(defaultTokens, [], {}, snapSteps)
-      : {};
+    const mediaVars = defaultStyle ? styleToVars(defaultStyle, snapSteps) : {};
     extraCss = replaceMediaVars(trimmedCss, mediaVars);
   }
 
-  const utilities = defaultTokens
-    ? toUtilities(defaultTokens, snapSteps).join('\n\n')
+  const utilities = defaultStyle
+    ? toUtilities(defaultStyle, snapSteps).join('\n\n')
     : '';
 
   return [
     reset ? resetCSS() : '',
-    toCSS(resolved, defaultTheme, snap),
+    toCSS(theme, defaultTheme, snap),
     utilities,
     extraCss,
   ]
@@ -240,8 +234,8 @@ export function formatCSS(
 export const emit = formatCSS;
 
 export function rulable(
-  tokens: Record<string, unknown> = {},
+  config: Record<string, unknown> = {},
   options: RulableOptions = {},
 ): string {
-  return formatCSS(createStyle(tokens), options);
+  return formatCSS(createStyle(config, options), options);
 }
