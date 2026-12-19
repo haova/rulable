@@ -47,7 +47,7 @@ return rulable({
       logo: svgText('RULABLE', '$.color.primary'),
     },
   },
-  dark: inherit('light', {
+  dark: {
     color: {
       primary: contrastColor(selectedColor, '$.color.surface', 0.5),
       surface: surface('dark'),
@@ -59,7 +59,7 @@ return rulable({
     asset: {
       logo: svgText('RULABLE', '$.color.primary'),
     },
-  }),
+  },
 })`,
 );
 

@@ -1,4 +1,4 @@
-export { direct, utility } from './base';
+export { direct, utility } from './base.ts';
 export {
   WCAG_CONTRAST,
   color,
@@ -9,14 +9,14 @@ export {
   opacity,
   rotateHue,
   surface,
-} from './color';
+} from './color.ts';
 export {
   Dimension,
   dimension,
   resolveDimension,
   type DimensionOptions,
   type DimensionValue,
-} from './dimension';
+} from './dimension.ts';
 export {
   resolveShadow,
   shadow,
@@ -24,7 +24,7 @@ export {
   type LightPreset,
   type LightSource,
   type ShadowOptions,
-} from './effect';
+} from './effect.ts';
 export {
   gradient,
   resolveGradient,
@@ -33,10 +33,10 @@ export {
   type GradientStop,
   type GradientStopInput,
   type GradientType,
-} from './gradient';
-export { List, list, type ListValue } from './list';
-export { ratio, scale } from './scale';
-export { svg, svgText } from './svg';
+} from './gradient.ts';
+export { List, list, type ListValue } from './list.ts';
+export { ratio, scale } from './scale.ts';
+export { svg, svgText } from './svg.ts';
 export {
   leading,
   resolveLeading,
@@ -46,4 +46,4 @@ export {
   type MappedSizeResult,
   type SizeTarget,
   type TrackingOptions,
-} from './typography';
+} from './typography.ts';

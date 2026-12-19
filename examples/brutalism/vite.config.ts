@@ -1,4 +1,4 @@
+import { resolve } from 'node:path';
 import { createExampleConfig } from '../vite.config.base.ts';
-import config from './rulable.config.ts';
 
-export default createExampleConfig(...config);
+export default createExampleConfig(resolve(import.meta.dirname, 'style.css'));

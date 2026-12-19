@@ -1,7 +1,7 @@
-import type { Container, Ref, ResolveOptions, Rule, Style, Theme } from './types';
-import { direct } from './rules';
-import { deepMerge, isArray, isPlainObject, isRef, isRule } from './utils';
-import { Value } from './value';
+import type { Container, Ref, ResolveOptions, Rule, Style, Theme } from './types.ts';
+import { direct } from './rules/index.ts';
+import { deepMerge, isArray, isPlainObject, isRef, isRule } from './utils.ts';
+import { Value } from './value.ts';
 
 export interface BreakdownEntry {
   path: string;

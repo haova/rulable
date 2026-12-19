@@ -1,15 +1,15 @@
-export * from './rules';
-export { createStyle } from './core';
-export { emit, rulable, type RulableOptions } from './css';
-export { parse, type ParseResult } from './parse';
-export { resolve } from './resolve';
+export * from './rules/index.ts';
+export { createStyle } from './core.ts';
+export { emit, rulable, type RulableOptions } from './css.ts';
+export { parse, type ParseResult } from './parse.ts';
+export { resolve } from './resolve.ts';
 export {
   type Config,
   type ResolveOptions,
   type Rule,
   type Style,
   type Theme,
-} from './types';
+} from './types.ts';
 export {
   ScalarValue,
   Value,
@@ -17,4 +17,4 @@ export {
   type UtilitySpec,
   type ValueMeta,
   type ValueRole,
-} from './value';
+} from './value.ts';

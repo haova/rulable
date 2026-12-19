@@ -113,13 +113,13 @@ export function oklchToHex(l: number, c: number, h: number): string {
 }
 
 export function parseColorToHex(value: ColorValue): string | null {
-  const parsed = Color.from(value);
+  const parsed = Color.parse(value);
   if (!parsed) return null;
   return oklchToHex(parsed.l, parsed.c, parsed.h);
 }
 
 export function parseOklch(value: ColorValue, fallbackHue = 0): OklchCoords {
-  const parsed = Color.from(value);
+  const parsed = Color.parse(value);
   if (!parsed) {
     return { l: 0.5, c: 0, h: normalizeHue(fallbackHue) };
   }

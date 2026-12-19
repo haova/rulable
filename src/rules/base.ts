@@ -1,6 +1,6 @@
-import type { Rule, StyleValue } from '../types';
-import { isArray, isPlainObject } from '../utils';
-import { type UtilitySpec, Value, type ValueRole } from '../value';
+import type { Rule, StyleValue } from '../types.ts';
+import { isArray, isPlainObject } from '../utils.ts';
+import { type UtilitySpec, Value, type ValueRole } from '../value.ts';
 
 function identity<T>(value: T): T {
   return value;

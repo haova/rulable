@@ -1,6 +1,6 @@
 # Rulable
 
-_A Configurable Styling Framework_
+_A Configurable CSS-First Styling Framework_
 
 [Showcase](https://rulable.haova.me/showcase/)
 
@@ -8,8 +8,9 @@ _A Configurable Styling Framework_
 
 - [Examples](#examples)
 - [Usage](#usage)
+- [Flow](#flow)
 - [Goals](#goals)
-- [Config](#config)
+- [Config & Themes](#config--themes)
 - [Anchors](#anchors)
 - [Rules](#rules)
 - [Utilities](#utilities)
@@ -30,9 +31,58 @@ _A Configurable Styling Framework_
 npm i -D rulable
 ```
 
-```ts
-import { inherit, ratio, rulable, utility } from 'rulable';
+### CSS-First + CLI
 
+Write `@options` and `@theme` blocks directly in a CSS file:
+
+```css
+@options {
+  reset: true;
+  defaultTheme: light;
+  snap: [1px];
+}
+
+@theme light {
+  color {
+    surface: utility(background-color, #ffffff);
+    primary: #0f766e;
+  }
+  spacing: ratio(0.25rem, 2, [sm, md, lg]);
+}
+
+@theme dark {
+  color {
+    surface: #09090b;
+    primary: #2dd4bf;
+  }
+}
+```
+
+Compile it with the `rulable` CLI:
+
+```bash
+# Write generated CSS to a separate file
+npx rulable -i tokens.css -o style.css
+
+# Or update in place (injects between /* generated:start */ and /* generated:end */)
+npx rulable -i style.css -o style.css
+
+# Or print to stdout
+npx rulable -i tokens.css
+```
+
+### JavaScript / TypeScript API
+
+You can also parse CSS sources or pass a `Config` object directly:
+
+```ts
+import { parse, ratio, rulable, utility } from 'rulable';
+
+// From CSS source
+const { config, options } = parse(cssSource);
+const out = rulable(config, options);
+
+// Or directly from a Config object
 const css = rulable(
   {
     light: {
@@ -42,23 +92,29 @@ const css = rulable(
       },
       spacing: ratio('0.25rem', 2, ['sm', 'md', 'lg']),
     },
-    dark: inherit('$light', {
+    dark: {
       color: { surface: '#09090b', primary: '#2dd4bf' },
-    }),
+    },
   },
   { reset: true, defaultTheme: 'light' },
 );
 ```
 
-Inject `css` into HTML (or write it to a `.css` file via the `rulable` CLI):
+Use generated CSS variables (`--color-surface`, `--spacing-md`), utility classes, or switch themes via `document.documentElement.dataset.theme = 'dark'`.
 
-```ts
-const style = document.createElement('style');
-style.textContent = css;
-document.head.appendChild(style);
+## Flow
+
+```text
+@theme / @options (CSS) --[parse()]--> Config, Options --[resolve()]--> Theme (Style) --[emit()]--> CSS
+                                             |                                                       ^ |- tokens (--var)
+                                             |                                                       | '- utilities (.class)
+                                             '----------------------[rulable()]----------------------'
 ```
 
-Use generated variables (`--color-surface`), utility classes, or switch themes via `document.documentElement.dataset.theme = 'dark'`.
+- `parse(css)` — Compiles `@theme` and `@options` CSS blocks into `{ config, options }`.
+- `resolve(config, options)` — Inherits missing entries from `defaultTheme`, then evaluates `$` references and rules into `Theme` (`Record<string, Style>`).
+- `emit(theme, options)` — Formats a resolved `Theme` into CSS (reset, custom properties, utility classes, and optional extra `css`).
+- `rulable(config?, options?)` — Shortcut from `Config` directly to CSS.
 
 ## Goals
 
@@ -66,7 +122,7 @@ Use generated variables (`--color-surface`), utility classes, or switch themes v
 - **Expressive by theme.** Every theme owns its own anchors and rules, shaping color, space, and rhythm to convey a distinct mood.
 - **Limitless by design.** Every default - from anchors to rule parameters - can be configured or overridden, with safe fallbacks that keep the system resilient.
 
-## Config
+## Config & Themes
 
 ```text
 {
@@ -78,17 +134,12 @@ Use generated variables (`--color-surface`), utility classes, or switch themes v
 }
 ```
 
-**Specific `<theme>`**
-
-Every theme is emitted on `:root[data-theme='<theme>']`.
-
-- `light` - default theme, also emitted on `:root`.
-- `dark` - also emitted on `@media (prefers-color-scheme: dark)` for `:root:not([data-theme])`.
-
-**Specific `<name-1>`**
-
-- `breakpoint` - resolved at build time from the default theme inside `@media (...)` and generates `<breakpoint>:<utility>` responsive variants.
-- `color` - generates color utility classes referencing `--color-<name>`.
+- **Theme inheritance**: Non-default themes automatically inherit missing entries from `defaultTheme` (default `'light'`) before resolving `$` references and rules.
+- **Theme selectors**:
+  - Every theme is emitted on `:root[data-theme='<theme>']`.
+  - `defaultTheme` is also emitted on `:root`.
+  - `dark` is also emitted on `@media (prefers-color-scheme: dark)` for `:root:not([data-theme])`.
+- **Options (`RulableOptions`)**: `reset` (default `true`), `defaultTheme` (default `'light'`), `snap` (e.g. `['1px']`), and `css` (extra raw CSS appended to output).
 
 ## Anchors
 
@@ -98,7 +149,7 @@ An anchor can be a literal value provided directly (e.g. `#ffffff`, `0.25rem`, `
 
 **Dynamic Anchors**
 
-An anchor can also reference another value dynamically using `$`:
+An anchor can reference another value dynamically using `$`:
 
 | Reference                    | Description                                                |
 | ---------------------------- | ---------------------------------------------------------- |
@@ -126,7 +177,7 @@ A `$` reference resolves to the target's computed value (not its rule), evaluate
 | Rule                               | Description                                                |
 | ---------------------------------- | ---------------------------------------------------------- |
 | `direct(val)`                      | Returns a literal value unchanged.                         |
-| `inherit(target, children)`        | Inherits a base object and deep-merges overrides.          |
+| `utility(spec, target, role?)`     | Attaches utility class metadata to a token or group.       |
 | `dimension(val, unitOrOptions?)`   | Parses/snaps a length or unit value into a `Dimension`.    |
 | `scale(anchor, step, steps)`       | Linear scale (array or named object).                      |
 | `ratio(anchor, factor, steps)`     | Geometric scale (array or named object).                   |
@@ -140,14 +191,15 @@ A `$` reference resolves to the target's computed value (not its rule), evaluate
 | `harmony(c, type, names, fmt)`     | Generates a color harmony palette.                         |
 | `opacity(c, alpha, fmt)`           | Sets alpha (`0`–`1`) on a color.                           |
 | `shadow(elev, color?, l?, opts?)`  | Computes a shadow using 2.5D lighting.                     |
+| `gradient(stops, options?)`        | Generates a linear, radial, or conic gradient.             |
 | `leading(size, options?)`          | Computes leading inversely from size or scale.             |
 | `tracking(size, options?)`         | Computes tracking logarithmically from size/scale.         |
 | `svg(content)`                     | Encodes SVG markup as a CSS data URI.                      |
-| `svgText(text, color, seed?, bg?)` | Generates a single-line glyph SVG data URI.                |
+| `svgText(text, color, opts?, bg?)` | Generates a single-line glyph SVG data URI.                |
 
 ## Utilities
 
-Use `utility(spec, target, role?)` to emit utility classes directly from `defaultTheme` tokens:
+Use `utility(spec, target, role?)` to emit utility classes from `defaultTheme` tokens (`role` can be `'both'`, `'token'`, or `'utility'`):
 
 ```ts
 color: {
@@ -179,8 +231,9 @@ function customRule(anchor, param, children) {
 
 ## Documentation
 
-- [Usage Guide](https://github.com/haova/rulable/blob/master/docs/usage.md) - Pure CSS & UnoCSS setup, options (`snap`, `reset`, `defaultTheme`), themes, and custom rules.
-- [Rules Reference](https://github.com/haova/rulable/blob/master/docs/rules.md) - Full reference for all built-in rules (`dimension`, `shadow`, color, scale, list, SVG).
+- [Rulable v2 Architecture](https://github.com/haova/rulable/blob/master/docs/v2.md) - CSS-first pipeline (`parse`, `resolve`, `emit`, `Style`, `Value`).
+- [Usage Guide](https://github.com/haova/rulable/blob/master/docs/usage.md) - Setup, options (`snap`, `reset`, `defaultTheme`), themes, and custom rules.
+- [Rules Reference](https://github.com/haova/rulable/blob/master/docs/rules.md) - Full reference for all built-in rules (`dimension`, `shadow`, `gradient`, color, scale, list, SVG).
 - [Color Specification](https://github.com/haova/rulable/blob/master/docs/color.md) - OKLCH contrast and surface/content lightness model.
 - [Effect Specification](https://github.com/haova/rulable/blob/master/docs/effect.md) - 2.5D directional lighting model and shadow formulas.
 - [Typography Specification](https://github.com/haova/rulable/blob/master/docs/typography.md) - 2D spatial spacing model for size, leading, and tracking.

@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 (Unreleased)
+## 2.0.0
 
 - Added `gradient` rule (`linear`, `radial`, `conic`; OKLCH interpolation by default).
 - Added `skeuomorphism` example and migrated `minimalism` to `@theme` / `@options` in CSS.

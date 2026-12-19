@@ -1,5 +1,5 @@
-import type { Ref, Rule } from '../types';
-import { Dimension } from './dimension';
+import type { Ref, Rule } from '../types.ts';
+import { Dimension } from './dimension.ts';
 
 function resolveScaleAt(base: number | string, delta: number, index: number) {
   return Dimension.from(base)

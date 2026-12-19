@@ -1,7 +1,7 @@
-import type { Rule, StyleValue } from '../types';
-import { clamp } from '../utils';
-import type { ColorValue } from './color';
-import { Dimension } from './dimension';
+import type { Rule, StyleValue } from '../types.ts';
+import { clamp } from '../utils.ts';
+import type { ColorValue } from './color.ts';
+import { Dimension } from './dimension.ts';
 
 export type LightPreset = 'top' | 'top-left' | 'top-right' | 'center';
 

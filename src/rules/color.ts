@@ -1,6 +1,6 @@
-import type { Ref, Rule } from '../types';
-import { clamp } from '../utils';
-import { Value } from '../value';
+import type { Ref, Rule } from '../types.ts';
+import { clamp } from '../utils.ts';
+import { Value } from '../value.ts';
 
 export type ColorFormat = 'oklch' | 'hex' | 'rgb' | 'rgba';
 export type ColorTheme = 'light' | 'dark';

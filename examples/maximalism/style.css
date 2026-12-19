@@ -1,3 +1,89 @@
+@options {
+  snap: [1px, 0.125rem];
+}
+
+@theme light {
+  light.main: { angle: top-left; altitude: 0; diffusion: 0; };
+  color {
+    cream: surface(light, hex, #fff5e4);
+    paper: surface(light);
+    ink: content(light, hex, #441366);
+    muted: contrastColor(
+      colorMix($.color.cream, $.color.ink, 0.65),
+      $.color.cream,
+      WCAG_CONTRAST.AA
+    );
+    butter: #ffd447;
+    magenta: #e6226b;
+    cobalt: rotateHue($.color.magenta, -105);
+    emerald: rotateHue($.color.magenta, 155);
+    tangerine: rotateHue($.color.butter, -45);
+    plum: colorMix($.color.ink, $.color.magenta, 0.25);
+    hero-from: colorMix($.color.cream, $.color.paper, 0.5);
+    hero-to: $.color.butter;
+    on-dark: content(dark, hex, #fff5e4);
+    on-bright: $.color.ink;
+  }
+  spacing: ratio(0.5rem, 1.5, [xs, sm, md, lg, xl]);
+  type {
+    size: ratio(0.875rem, 1.3, [xs, sm, base, lg, xl, 2xl]);
+    serif: ["Playfair Display", Georgia, serif];
+    sans: ["Bricolage Grotesque", system-ui, sans-serif];
+    mono: ["JetBrains Mono", ui-monospace, monospace];
+  }
+  radius {
+    card: 1.25rem;
+    pill: 999px;
+    arch: "999px 999px 1rem 1rem";
+  }
+  breakpoint {
+    tablet: 44rem;
+    desktop: 64rem;
+  }
+  shadow {
+    sm: shadow(4px, $.color.ink, $.light.main);
+    md: shadow(6px, $.color.ink, $.light.main);
+    lg: shadow(8px, $.color.ink, $.light.main);
+    plum: shadow(8px, $.color.plum, $.light.main);
+    butter: shadow(8px, $.color.butter, $.light.main);
+    cobalt: shadow(8px, $.color.cobalt, $.light.main);
+    magenta: shadow(10px, $.color.magenta, $.light.main);
+    emerald: shadow(10px, $.color.emerald, $.light.main);
+  }
+  logo: svgText("SuperFLORA", $.color.magenta, {
+    strokeWidth: 1.15,
+    bulge: 1.15,
+    skew: -0.08,
+    jitter: 0.18,
+    letterSpacing: 0.4,
+    cap: round,
+    join: round,
+  });
+}
+
+@theme dark {
+  color {
+    cream: surface(dark, hex, #441366);
+    paper: colorMix($.color.cream, $.color.plum, 0.45);
+    ink: content(dark, hex, #fff5e4);
+    muted: contrastColor(
+      colorMix($.color.cream, $.color.ink, 0.7),
+      $.color.cream,
+      WCAG_CONTRAST.AA
+    );
+    butter: contrastColor($light.color.butter, $.color.cream, WCAG_CONTRAST.AA);
+    magenta: contrastColor($light.color.magenta, $.color.cream, WCAG_CONTRAST.AA);
+    cobalt: contrastColor($light.color.cobalt, $.color.cream, WCAG_CONTRAST.AA);
+    emerald: contrastColor($light.color.emerald, $.color.cream, WCAG_CONTRAST.AA);
+    tangerine: contrastColor($light.color.tangerine, $.color.cream, WCAG_CONTRAST.AA);
+    plum: colorMix($.color.cream, $.color.magenta, 0.25);
+    hero-from: colorMix($.color.cream, $.color.plum, 0.6);
+    hero-to: colorMix($.color.plum, $.color.magenta, 0.35);
+    on-dark: $.color.ink;
+    on-bright: $.color.cream;
+  }
+}
+
 body {
   background-color: var(--color-cream);
   background-image:
@@ -628,7 +714,7 @@ main {
   font-size: var(--type-size-xs);
 }
 
-@media (min-width: var(--breakpoint-tablet)) {
+@media (min-width: 44rem) {
   .pavilion-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -645,7 +731,7 @@ main {
   }
 }
 
-@media (min-width: var(--breakpoint-desktop)) {
+@media (min-width: 64rem) {
   .hero {
     grid-template-columns: 1.5fr 1fr;
   }

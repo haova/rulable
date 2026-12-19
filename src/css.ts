@@ -1,7 +1,7 @@
-import { createStyle } from './core';
-import { Dimension } from './rules/dimension';
-import type { Style, Theme } from './types';
-import { type SnapSteps, type UtilityProps, Value } from './value';
+import { createStyle } from './core.ts';
+import { Dimension } from './rules/dimension.ts';
+import type { Style, Theme } from './types.ts';
+import { type SnapSteps, type UtilityProps, Value } from './value.ts';
 
 export type { SnapSteps };
 

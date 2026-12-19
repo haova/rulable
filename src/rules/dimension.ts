@@ -1,5 +1,5 @@
-import type { Rule, StyleValue } from '../types';
-import { type SnapSteps, Value } from '../value';
+import type { Rule, StyleValue } from '../types.ts';
+import { type SnapSteps, Value } from '../value.ts';
 
 const DIMENSION_PATTERN = /^(-?\d+(?:\.\d+)?)([a-z%]*)$/i;
 

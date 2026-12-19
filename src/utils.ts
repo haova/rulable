@@ -1,4 +1,4 @@
-import type { Ref, Rule } from './types';
+import type { Ref, Rule } from './types.ts';
 
 export function isRef(value: unknown): value is Ref {
   return typeof value === 'string' && value.startsWith('$');

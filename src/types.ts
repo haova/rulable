@@ -1,4 +1,4 @@
-import type { Value } from './value';
+import type { Value } from './value.ts';
 
 export type Config = Record<string, Record<string, unknown>>;
 

@@ -1,7 +1,7 @@
-import type { RulableOptions } from './css';
-import * as builtinRules from './rules';
-import type { Config } from './types';
-import { deepMerge, isPlainObject } from './utils';
+import type { RulableOptions } from './css.ts';
+import * as builtinRules from './rules/index.ts';
+import type { Config } from './types.ts';
+import { deepMerge, isPlainObject } from './utils.ts';
 
 export type ParsedBlock =
   | { kind: 'theme'; path: string[]; body: string }

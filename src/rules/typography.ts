@@ -1,6 +1,6 @@
-import type { Rule, StyleValue } from '../types';
-import { isPlainObject } from '../utils';
-import { Dimension, type DimensionValue } from './dimension';
+import type { Rule, StyleValue } from '../types.ts';
+import { isPlainObject } from '../utils.ts';
+import { Dimension, type DimensionValue } from './dimension.ts';
 
 export type SizeTarget =
   DimensionValue | readonly DimensionValue[] | Record<string, DimensionValue>;

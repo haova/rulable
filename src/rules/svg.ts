@@ -1,5 +1,5 @@
-import { SKELETONS, type Point, type StrokeRole } from '../skeletons';
-import type { Ref, Rule } from '../types';
+import { SKELETONS, type Point, type StrokeRole } from '../skeletons.ts';
+import type { Ref, Rule } from '../types.ts';
 
 export interface LetterParams {
   waist: number;

@@ -1,5 +1,5 @@
-import type { Rule, StyleValue } from '../types';
-import type { ColorValue } from './color';
+import type { Rule, StyleValue } from '../types.ts';
+import type { ColorValue } from './color.ts';
 
 export type GradientType = 'linear' | 'radial' | 'conic';
 export type GradientSpace = 'oklch' | 'srgb' | 'none';

@@ -1,3 +1,87 @@
+@theme light {
+  light {
+    cast: { angle: top-left; altitude: 30; diffusion: 0.8; };
+    glint: { angle: 315; altitude: 30; diffusion: 0.2; };
+    tight: { angle: top-left; altitude: 45; diffusion: 0.3; };
+    down: { angle: top; altitude: 0; diffusion: 0; };
+  }
+  color {
+    wood: #7b4b29;
+    wood-dark: #4e2d17;
+    panel: #d8dadd;
+    panel-hi: #f4f5f7;
+    panel-lo: #aeb2b8;
+    ink: #24272c;
+    engrave: #3a3e45;
+    screen: #14231a;
+    screen-ink: #7dffa1;
+    led: #ff5a2a;
+    led-off: #6b2a1a;
+    edge: colorMix($.color.panel-lo, #000000, 0.45);
+    edge-hi: colorMix($.color.panel-lo, #000000, 0.2);
+    shade: opacity(#000000, 0.38);
+    glint: opacity(#ffffff, 0.85);
+  }
+  spacing: ratio(0.75rem, 1.6, [xs, sm, md, lg, xl]);
+  type {
+    sans: list(["Helvetica Neue", Arial, sans-serif]);
+    mono: list([ui-monospace, SFMono-Regular, Menlo, monospace]);
+  }
+  radius {
+    panel: 1.25rem;
+    key: 0.6rem;
+  }
+  gradient {
+    panel: gradient([$.color.panel-hi, [$.color.panel, 0.4], $.color.panel-lo], { angle: 180 });
+    key: gradient([$.color.panel-hi, $.color.panel-lo], { angle: 180 });
+    key-down: gradient([$.color.panel, $.color.panel-lo], { angle: 180 });
+    screen: gradient([[#000000, -0.4], $.color.screen], { angle: 180 });
+    cap: gradient([$.color.panel-hi, [$.color.panel, 0.6], $.color.panel-lo], { type: radial, shape: circle, at: "35% 30%" });
+    ring: gradient([$.color.panel-hi, [$.color.panel, 0.25], [$.color.panel-lo, 0.5], [$.color.panel, 0.75], $.color.panel-hi], { type: conic, angle: 315 });
+    led-on: gradient([#ffffffcc, [$.color.led, 0.55]], { type: radial, shape: circle, at: "35% 30%" });
+    led-off: gradient([#ffffff88, [$.color.led-off, 0.55]], { type: radial, shape: circle, at: "35% 30%" });
+  }
+  shadow {
+    edge-top: shadow(6px, $.color.edge-hi, $.light.down);
+    edge: shadow(14px, $.color.edge, $.light.down);
+    key: shadow(3px, $.color.shade, $.light.tight);
+    knob: shadow(6px, $.color.shade, $.light.tight);
+    dent: shadow(3px, $.color.shade, $.light.tight, { inset: true });
+    contact: shadow(1px, $.color.shade, { angle: center, altitude: 90 }, { spread: 1 });
+    float: shadow(28px, $.color.shade, $.light.cast);
+    glint: shadow(3px, $.color.glint, $.light.glint);
+    pressed: shadow(6px, $.color.shade, $.light.cast, { inset: true });
+    rim: shadow(3px, $.color.glint, $.light.glint, { inset: true });
+    glow: shadow(18px, $.color.led, center);
+  }
+  logo: svgText("RULABLE · HF-80", $.color.engrave, {
+    strokeWidth: 1.4,
+    cap: round,
+    join: round,
+    letterSpacing: 0.5,
+  });
+}
+
+@theme dark {
+  color {
+    wood: #2c1a0e;
+    wood-dark: #170d06;
+    panel: #3b3e44;
+    panel-hi: #555961;
+    panel-lo: #25272b;
+    ink: #e8eaee;
+    engrave: #c3c7ce;
+    screen: #08140c;
+    screen-ink: #6dffa0;
+    led: #ff7a4a;
+    led-off: #4a2417;
+    edge: colorMix($.color.panel-lo, #000000, 0.5);
+    edge-hi: colorMix($.color.panel-lo, #000000, 0.25);
+    shade: opacity(#000000, 0.7);
+    glint: opacity(#ffffff, 0.14);
+  }
+}
+
 :root {
   color-scheme: light dark;
 }

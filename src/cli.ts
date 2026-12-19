@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import process from 'node:process';
 import { parseArgs } from 'node:util';
-import { parse, rulable } from './index';
+import { parse, rulable } from './index.ts';
 
 const HELP = `Usage: rulable [options]
 

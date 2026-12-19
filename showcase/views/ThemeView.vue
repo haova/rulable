@@ -16,7 +16,6 @@ import {
   content,
   contrastColor,
   harmony,
-  inherit,
   leading,
   list,
   ratio,
@@ -372,7 +371,6 @@ const codeSnippet = computed(() => {
     'content',
     'contrastColor',
     ...(selectedHarmony.value !== 'none' ? ['harmony'] : []),
-    'inherit',
     'leading',
     'list',
     'presetRulable',
@@ -421,12 +419,12 @@ ${formatColorBlock('light')}
     },
     radius: ratio('${radiusBase}', ${radiusRatio}, ${list(radiusSizes)}),
   },
-  dark: inherit('$light', {
+  dark: {
     asset: {
       logo: ${logoSnippet.value},
     },
 ${formatColorBlock('dark')}
-  }),
+  },
 })`;
 });
 
@@ -582,7 +580,6 @@ const resolvedTheme = computed(() => {
     'content',
     'contrastColor',
     'harmony',
-    'inherit',
     'leading',
     'list',
     'presetRulable',
@@ -599,7 +596,6 @@ const resolvedTheme = computed(() => {
     content,
     contrastColor,
     harmony,
-    inherit,
     leading,
     list,
     createStyle,
@@ -612,15 +608,12 @@ const resolvedTheme = computed(() => {
 });
 
 const typographyRows = computed(() => {
-  const lightType = resolvedTheme.value?.light?.type ?? {};
-  const sizes = (lightType.size ?? {}) as Record<string, string>;
-  const leadings = (lightType.leading ?? {}) as Record<string, number>;
-  const trackings = (lightType.tracking ?? {}) as Record<string, string>;
+  const light = resolvedTheme.value?.light ?? {};
   return [...typeSizeNames].reverse().map((name) => ({
     name,
-    size: sizes[name] ?? '',
-    leading: Number((leadings[name] ?? 1.6).toFixed(2)),
-    tracking: trackings[name] ?? '0em',
+    size: String(light[`type.size.${name}`] ?? ''),
+    leading: Number(String(light[`type.leading.${name}`] ?? '')),
+    tracking: String(light[`type.tracking.${name}`] ?? ''),
   }));
 });
 
