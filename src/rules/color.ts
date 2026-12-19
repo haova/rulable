@@ -1,5 +1,6 @@
 import type { Ref, Rule } from '../types';
 import { clamp } from '../utils';
+import { Value } from '../value';
 
 export type ColorFormat = 'oklch' | 'hex' | 'rgb' | 'rgba';
 export type ColorTheme = 'light' | 'dark';
@@ -37,12 +38,12 @@ function clamp01(n: number): number {
 
 export type ColorValue = string | Color;
 
-export class Color {
+export class Color extends Value {
   readonly l: number;
   readonly c: number;
   readonly h: number;
   readonly alpha: number;
-  readonly format: ColorFormat;
+  readonly colorFormat: ColorFormat;
 
   constructor(
     l: number,
@@ -51,11 +52,12 @@ export class Color {
     alpha = 1,
     format: ColorFormat = 'oklch',
   ) {
+    super();
     this.l = l;
     this.c = c;
     this.h = ((h % 360) + 360) % 360;
     this.alpha = clamp01(alpha);
-    this.format = VALID_FORMATS.has(format) ? format : 'oklch';
+    this.colorFormat = VALID_FORMATS.has(format) ? format : 'oklch';
   }
 
   private static fromSrgb(
@@ -92,7 +94,7 @@ export class Color {
     );
   }
 
-  static from(input: unknown, format?: ColorFormat): Color | null {
+  static parse(input: unknown, format?: ColorFormat): Color | null {
     if (input instanceof Color) {
       return format ? input.withFormat(format) : input;
     }
@@ -187,7 +189,7 @@ export class Color {
       }
     }
 
-    return new Color(this.l, lo, this.h, this.alpha, this.format);
+    return new Color(this.l, lo, this.h, this.alpha, this.colorFormat);
   }
 
   mix(other: Color, amount = 0.5): Color {
@@ -210,7 +212,7 @@ export class Color {
       this.c + (other.c - this.c) * t,
       h,
       this.alpha + (other.alpha - this.alpha) * t,
-      this.format,
+      this.colorFormat,
     );
   }
 
@@ -223,7 +225,7 @@ export class Color {
           ? Math.min(1, against.l + delta)
           : Math.max(0, against.l - delta);
 
-    return new Color(l, this.c, this.h, this.alpha, this.format).fitChroma();
+    return new Color(l, this.c, this.h, this.alpha, this.colorFormat).fitChroma();
   }
 
   rotateHue(deg: number): Color {
@@ -233,7 +235,7 @@ export class Color {
       this.c,
       this.h + shift,
       this.alpha,
-      this.format,
+      this.colorFormat,
     ).fitChroma();
   }
 
@@ -243,23 +245,23 @@ export class Color {
       this.c,
       this.h,
       this.alpha,
-      this.format,
+      this.colorFormat,
     ).fitChroma();
   }
 
   opacity(alpha: number): Color {
     const nextAlpha = Number.isFinite(alpha) ? clamp01(alpha) : this.alpha;
-    return new Color(this.l, this.c, this.h, nextAlpha, this.format);
+    return new Color(this.l, this.c, this.h, nextAlpha, this.colorFormat);
   }
 
   withFormat(format: ColorFormat): Color {
     const safeFormat = VALID_FORMATS.has(format) ? format : 'oklch';
-    if (safeFormat === this.format) return this;
+    if (safeFormat === this.colorFormat) return this;
     return new Color(this.l, this.c, this.h, this.alpha, safeFormat);
   }
 
-  toString(format: ColorFormat = this.format): string {
-    const safeFormat = VALID_FORMATS.has(format) ? format : this.format;
+  toString(format: ColorFormat = this.colorFormat): string {
+    const safeFormat = VALID_FORMATS.has(format) ? format : this.colorFormat;
     const round = (n: number) => Number(n.toFixed(4));
     const alpha = round(this.alpha);
     const bytes = () => {
@@ -296,7 +298,7 @@ export function resolveColor(
   value: ColorValue,
   format: ColorFormat = 'oklch',
 ): ColorValue {
-  return Color.from(value, format) ?? value;
+  return Color.parse(value, format) ?? value;
 }
 
 export function color(
@@ -315,7 +317,7 @@ export function resolveSurface(
   tint?: ColorValue,
 ): Color {
   const baseL = SURFACE_L[theme];
-  const parsedTint = tint ? Color.from(tint) : null;
+  const parsedTint = tint ? Color.parse(tint) : null;
   const l = parsedTint && baseL === L_MAX ? L_MAX_TINT : baseL;
   const h = parsedTint ? parsedTint.h : 0;
   const c = parsedTint ? parsedTint.c * 0.1 : 0;
@@ -340,7 +342,7 @@ export function resolveContent(
   tint?: ColorValue,
 ): Color {
   const baseL = CONTENT_L[theme];
-  const parsedTint = tint ? Color.from(tint) : null;
+  const parsedTint = tint ? Color.parse(tint) : null;
   const l = parsedTint && baseL === L_MAX ? L_MAX_TINT : baseL;
   const h = parsedTint ? parsedTint.h : 0;
   const c = parsedTint ? parsedTint.c * 0.1 : 0;
@@ -376,8 +378,8 @@ export function resolveColorMix(
   format: ColorFormat = 'hex',
 ): ColorValue {
   const t = Number.isFinite(amount) ? clamp01(amount) : 0.5;
-  const start = Color.from(first);
-  const end = Color.from(second);
+  const start = Color.parse(first);
+  const end = Color.parse(second);
 
   if (!start || !end) {
     return t >= 0.5 && end ? second : first;
@@ -404,8 +406,8 @@ export function resolveContrastColor(
   targetDeltaL: number,
   format: ColorFormat = 'hex',
 ): ColorValue {
-  const fg = Color.from(color);
-  const bg = Color.from(against);
+  const fg = Color.parse(color);
+  const bg = Color.parse(against);
 
   if (!fg || !bg) return color;
 
@@ -429,7 +431,7 @@ export function resolveRotateHue(
   deg: number,
   format: ColorFormat = 'hex',
 ): ColorValue {
-  const fg = Color.from(color);
+  const fg = Color.parse(color);
   if (!fg) return color;
 
   return fg.rotateHue(deg).withFormat(format);
@@ -451,7 +453,7 @@ export function resolveOpacity(
   alpha: number,
   format: ColorFormat = 'hex',
 ): ColorValue {
-  const fg = Color.from(color);
+  const fg = Color.parse(color);
   if (!fg) return color;
 
   return fg.opacity(alpha).withFormat(format);
@@ -484,7 +486,7 @@ export function resolveHarmony(
   names?: string[],
   format: ColorFormat = 'hex',
 ): Record<string, ColorValue> {
-  const fg = Color.from(color);
+  const fg = Color.parse(color);
   if (!fg) return {};
 
   if (type === 'monochromatic') {

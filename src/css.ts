@@ -130,40 +130,6 @@ export interface RulableOptions {
   css?: string;
 }
 
-export function replaceMediaVars(
-  source: string,
-  mediaVars: Record<string, string>,
-  onReplace?: (start: number, end: number, value: string) => void,
-): string {
-  if (!source.includes('@media') || !source.includes('var(--')) {
-    return source;
-  }
-
-  let out = '';
-  let cursor = 0;
-
-  for (const match of source.matchAll(/@media\s+([^{]+)\{/g)) {
-    const prelude = match[1];
-    const replaced = prelude.replace(
-      /var\(\s*(--[a-zA-Z0-9_-]+)\s*\)/g,
-      (full, name: string) => mediaVars[name] ?? full,
-    );
-
-    if (replaced !== prelude) {
-      const start = match.index + match[0].indexOf(prelude);
-      const end = start + prelude.length;
-      if (onReplace) {
-        onReplace(start, end, replaced);
-      } else {
-        out += source.slice(cursor, start) + replaced;
-        cursor = end;
-      }
-    }
-  }
-
-  return onReplace ? source : out + source.slice(cursor);
-}
-
 function formatUtilityBlock(
   className: string,
   props: UtilityProps,
@@ -209,13 +175,7 @@ export function formatCSS(
   const { reset = true, defaultTheme = 'light', snap, css } = options;
   const snapSteps = parseSnap(snap);
   const defaultStyle = theme[defaultTheme] ?? Object.values(theme)[0];
-  const trimmedCss = css?.trim() ?? '';
-  let extraCss = trimmedCss;
-
-  if (trimmedCss) {
-    const mediaVars = defaultStyle ? styleToVars(defaultStyle, snapSteps) : {};
-    extraCss = replaceMediaVars(trimmedCss, mediaVars);
-  }
+  const extraCss = css?.trim() ?? '';
 
   const utilities = defaultStyle
     ? toUtilities(defaultStyle, snapSteps).join('\n\n')

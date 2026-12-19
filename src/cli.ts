@@ -1,22 +1,38 @@
 #!/usr/bin/env node
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import process from 'node:process';
-import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { type RulableOptions, rulable } from './index';
-import * as rules from './rules';
-import { isPlainObject } from './utils';
+import { parse, rulable } from './index';
 
-const HELP = `Usage: rulable [rulable.config.js] [options]
+const HELP = `Usage: rulable [options]
 
 Options:
+  -i, --in <file>      Input CSS file containing @theme / @options
   -o, --out <file>     Write generated CSS to a file instead of stdout
   -h, --help           Show this help message
   -v, --version        Show version number
 `;
 
-type RulableArgs = [tokens?: Record<string, unknown>, options?: RulableOptions];
+const START_MARKER = '/* generated:start */';
+const END_MARKER = '/* generated:end */';
+
+function injectGeneratedCSS(source: string, css: string): string {
+  const block = `${START_MARKER}\n${css}\n${END_MARKER}`;
+  const startIdx = source.indexOf(START_MARKER);
+  const endIdx = source.indexOf(END_MARKER);
+
+  if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
+    return (
+      source.slice(0, startIdx) +
+      block +
+      source.slice(endIdx + END_MARKER.length)
+    );
+  }
+
+  const trimmed = source.trimEnd();
+  return trimmed ? `${trimmed}\n\n${block}\n` : `${block}\n`;
+}
 
 function getVersion(): string {
   const pkgUrl = new URL('../package.json', import.meta.url);
@@ -24,48 +40,12 @@ function getVersion(): string {
   return pkg.version ?? '0.0.0';
 }
 
-async function loadRulableArgs(configPath: string): Promise<RulableArgs> {
-  const mod = (await import(pathToFileURL(configPath).href)) as {
-    default?: unknown;
-  };
-  const exported = mod.default ?? mod;
-
-  if (typeof exported !== 'function') {
-    throw new Error(`Expected a default function export in "${configPath}".`);
-  }
-
-  const result = await (
-    exported as (ctx: typeof rules) => unknown | Promise<unknown>
-  )({ ...rules });
-
-  if (!Array.isArray(result)) {
-    throw new Error(
-      `Expected config function to return an argument array [tokens, options?] in "${configPath}".`,
-    );
-  }
-
-  const [tokens, options] = result as [unknown, unknown];
-
-  if (tokens !== undefined && !isPlainObject(tokens)) {
-    throw new Error(
-      `Expected first element (tokens) to be an object in "${configPath}".`,
-    );
-  }
-
-  if (options !== undefined && !isPlainObject(options)) {
-    throw new Error(
-      `Expected second element (options) to be an object in "${configPath}".`,
-    );
-  }
-
-  return [tokens, options as RulableOptions | undefined];
-}
-
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({
     args: process.argv.slice(2),
     allowPositionals: true,
     options: {
+      in: { type: 'string', short: 'i' },
       out: { type: 'string', short: 'o' },
       help: { type: 'boolean', short: 'h' },
       version: { type: 'boolean', short: 'v' },
@@ -83,21 +63,27 @@ async function main(): Promise<void> {
   }
 
   const cwd = process.cwd();
-  const explicitPath = positionals[0];
-  const defaultPath = resolve(cwd, 'rulable.config.js');
-  const configPath = explicitPath
-    ? resolve(cwd, explicitPath)
-    : existsSync(defaultPath)
-      ? defaultPath
-      : undefined;
+  const inputArg = values.in ?? positionals[0];
+  const inputPath = inputArg ? resolve(cwd, inputArg) : undefined;
+  let source = '';
+  let css: string;
 
-  const args: RulableArgs = configPath ? await loadRulableArgs(configPath) : [];
-  const css = rulable(...args);
+  if (inputPath) {
+    source = readFileSync(inputPath, 'utf8');
+    const { config, options } = parse(source);
+    css = rulable(config, options);
+  } else {
+    css = rulable();
+  }
 
   if (values.out) {
     const outPath = resolve(cwd, values.out);
     mkdirSync(dirname(outPath), { recursive: true });
-    writeFileSync(outPath, `${css}\n`, 'utf8');
+    const output =
+      inputPath && outPath === inputPath
+        ? injectGeneratedCSS(source, css)
+        : `${css}\n`;
+    writeFileSync(outPath, output, 'utf8');
   } else {
     process.stdout.write(`${css}\n`);
   }

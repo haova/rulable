@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { toCSS } from '../src/css';
 import { resolve } from '../src/resolve';
-import { ScalarValue } from '../src/value';
+import { Value } from '../src/value';
 import {
   Color,
   WCAG_CONTRAST,
@@ -26,7 +26,8 @@ describe('color rule', () => {
       },
     }) as Record<string, Record<string, unknown>>;
 
-    expect((result.theme.hexToOklch as ScalarValue).raw).toBeInstanceOf(Color);
+    expect(result.theme.hexToOklch).toBeInstanceOf(Color);
+    expect(result.theme.hexToOklch).toBeInstanceOf(Value);
     expect(String(result.theme.hexToOklch)).toBe(
       'oklch(0.7845 0.1325 181.912)',
     );
@@ -59,7 +60,7 @@ describe('color rule', () => {
       },
     }) as Record<string, Record<string, unknown>>;
 
-    expect((result.theme.primary as ScalarValue).raw).toBeInstanceOf(Color);
+    expect(result.theme.primary).toBeInstanceOf(Color);
     expect(String(result.theme.primary)).toBe('oklch(0.628 0.2577 29.2339)');
   });
 
@@ -99,11 +100,11 @@ describe('color rule', () => {
       },
     });
 
-    expect((result.light.mixed as ScalarValue).raw).toBeInstanceOf(Color);
-    expect((result.light.readable as ScalarValue).raw).toBeInstanceOf(Color);
-    expect((result.light.rotated as ScalarValue).raw).toBeInstanceOf(Color);
-    expect((result.light['triad.a'] as ScalarValue).raw).toBeInstanceOf(Color);
-    expect((result.light['triad.b'] as ScalarValue).raw).toBeInstanceOf(Color);
+    expect(result.light.mixed).toBeInstanceOf(Color);
+    expect(result.light.readable).toBeInstanceOf(Color);
+    expect(result.light.rotated).toBeInstanceOf(Color);
+    expect(result.light['triad.a']).toBeInstanceOf(Color);
+    expect(result.light['triad.b']).toBeInstanceOf(Color);
 
     const css = toCSS(result);
     expect(css).toContain('--bg: #ffffff;');
@@ -126,7 +127,7 @@ describe('color rule', () => {
       },
     }) as { light: Record<string, unknown> };
 
-    expect((result.light.hex as ScalarValue).raw).toBeInstanceOf(Color);
+    expect(result.light.hex).toBeInstanceOf(Color);
     expect(String(result.light.hex)).toBe('#33669980');
     expect(String(result.light.rgb)).toBe('rgb(51 102 153 / 0.25)');
     expect(String(result.light.rgba)).toBe('rgba(51, 102, 153, 0.5)');

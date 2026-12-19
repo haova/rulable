@@ -267,24 +267,4 @@ describe('rulable', () => {
 
     expect(withBlank).toBe(plain);
   });
-
-  it('resolves @media var(--...) inside options.css using default theme', () => {
-    const css = rulable(
-      {
-        light: {
-          breakpoint: { mobile: '40.3rem', desktop: '64rem' },
-          color: { surface: '#ffffff' },
-        },
-      },
-      {
-        reset: false,
-        snap: ['0.25rem'],
-        css: '@media (min-width: var(--breakpoint-mobile)) and (max-width: var(--breakpoint-desktop)) { .box { color: var(--color-surface); } }',
-      },
-    );
-
-    expect(css).toContain(
-      '@media (min-width: 40.25rem) and (max-width: 64rem) { .box { color: var(--color-surface); } }',
-    );
-  });
 });
