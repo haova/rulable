@@ -29,7 +29,7 @@
     "dist"
   ],
   "scripts": {
-    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test",
     "example": "node scripts/example.mjs",
     "site": "vite showcase",
     "format": "prettier . --write",
